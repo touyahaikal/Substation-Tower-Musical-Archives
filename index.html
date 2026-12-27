@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23101116' stroke='%23ff5c8a' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='9' fill='none' stroke='%232c303b'/%3E%3Ccircle cx='20' cy='20' r='5.5' fill='%23ff5c8a'/%3E%3Ccircle cx='20' cy='20' r='1.4' fill='%23101116'/%3E%3C/svg%3E">
 <script>
 /* Apply the saved theme before first paint to avoid a flash */
-try{var _d=JSON.parse(localStorage.getItem('plt.v2')||localStorage.getItem('plt.v1')||'null');var _t=_d&&_d.settings&&_d.settings.theme;if(_t==='light'||_t==='dark')document.documentElement.setAttribute('data-theme',_t);}catch(e){}
+try{var _d=JSON.parse(localStorage.getItem('music_tracker_user_db_v1')||localStorage.getItem('plt.v2')||localStorage.getItem('plt.v1')||'null');var _t=_d&&_d.settings&&_d.settings.theme;if(_t==='light'||_t==='dark')document.documentElement.setAttribute('data-theme',_t);}catch(e){}
 </script>
 <style>
 
@@ -795,6 +795,23 @@ body.has-mini main{padding-bottom:calc(var(--mph,0px) + 90px)}
   .deck.playing .vdisc,.miniplayer.playing .vdisc{animation:vspin 14s linear infinite running!important}
   .arm{transition:transform 1s!important}
 }
+/* v6: cover framing */
+.cover{box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.cover.xs,.cover.sm{box-shadow:0 3px 9px rgba(0,0,0,.25)}
+[data-theme=light] .cover{box-shadow:0 5px 16px rgba(20,20,40,.16)}
+.vlabel .cover,.vlabel .cover.xs,.vlabel .cover.sm{box-shadow:none}
+.vlabel img,.vlabel svg{border-radius:50%;object-fit:cover}
+.vlabel::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,rgba(255,255,255,.28),rgba(255,255,255,0) 24%,rgba(255,255,255,.16) 50%,rgba(255,255,255,0) 76%,rgba(255,255,255,.28)),radial-gradient(circle,rgba(0,0,0,0) 55%,rgba(0,0,0,.22) 100%)}
+.vlabel::after{z-index:2;width:12%!important;height:12%!important;background:radial-gradient(circle,#050507 55%,#9aa0ad 62%,#2a2d35 100%)!important;box-shadow:0 0 0 1.5px rgba(0,0,0,.45)!important}
+.ed-cover{position:relative;cursor:zoom-in;width:210px;max-width:100%;flex:none}
+.ed-cover .cover{width:100%}
+.ed-view{position:absolute;left:8px;right:8px;bottom:8px;justify-content:center;background:rgba(10,10,14,.72);backdrop-filter:blur(6px);color:#fff;border-color:rgba(255,255,255,.2);font-size:.76rem}
+@media (max-width:767px){.ed-cover{width:min(260px,100%)}}
+.lightbox{display:grid;place-items:center;background:var(--bg2);border-radius:12px;padding:8px}
+.lightbox img{max-width:100%;max-height:72vh;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+/* v7: edition types */
+.ed-type{font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75;margin-left:4px}
+.edrow select[name=ed_type]{min-width:130px}
 </style>
 </head>
 <body>
@@ -900,7 +917,20 @@ const rate10 = v => { v = parseFloat(v); return Number.isFinite(v) && v > 0 ? cl
 const fmtRate = v => v ? Number(v).toFixed(1) : '—';
 function fmtRuntime(sec) { if (!sec) return '—'; const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h} h ${m} min` : `${m}:${pad(s)}`; }
 
-const RELEASE_TYPES = ['Single', 'Promo Single', 'Album', 'EP', 'Deluxe', 'Reissue', 'Anniversary', 'Compilation', 'Greatest Hits', 'Soundtrack', 'Live Album', 'Mixtape'];
+/* Edition / sub-release types (what a version of a master album is) */
+const EDITION_TYPES = ['Standard', 'Deluxe', 'Reissue', 'Anniversary', 'Pre-Release Single', 'Bonus Track Edition', "Collector's Edition", 'Vinyl / Physical'];
+/* Album release types that normally belong under an existing parent album */
+const LINKABLE = ['Reissue', 'Deluxe', 'Anniversary', 'Pre-Release Single'];
+function inferEdType(name, kind) {
+  if (kind === 'single') return 'Pre-Release Single';
+  const n = str(name).toLowerCase();
+  if (/deluxe/.test(n)) return 'Deluxe'; if (/re-?issue|remaster/.test(n)) return 'Reissue'; if (/anniversary/.test(n)) return 'Anniversary';
+  if (/collector/.test(n)) return "Collector's Edition"; if (/bonus/.test(n)) return 'Bonus Track Edition'; if (/vinyl|\blp\b|cassette|\bcd\b/.test(n)) return 'Vinyl / Physical';
+  return 'Standard';
+}
+const edTypeLabel = e => (e.editionType === 'Standard' || norm(e.editionName) === norm(e.editionType)) ? e.editionName : `${e.editionName} (${e.editionType})`;
+const defaultEd = a => a.editions.find(e => e.editionType === 'Standard') || a.editions.find(e => e.kind !== 'single') || a.editions[0];
+const RELEASE_TYPES = ['Single', 'Promo Single', 'Pre-Release Single', 'Album', 'EP', 'Deluxe', 'Reissue', 'Anniversary', 'Compilation', 'Greatest Hits', 'Soundtrack', 'Live Album', 'Mixtape'];
 const LEGACY_REL = { 'Studio Album': 'Album' };
 const FORMATS = ['Digital Stream', 'Offline FLAC/MP3', 'Vinyl LP', 'CD', 'Cassette'];
 const OWNERSHIP = ['Owned', 'Digital Only', 'Wishlist'];
@@ -929,7 +959,48 @@ function guessType(title, language, albumTitle, albumType) {
   if (albumTitle && norm(t) === norm(albumTitle)) rel = 'Focus Track';
   return { type, rel };
 }
-function coverSrc(u) { return u; }
+/* ---------- Cover art: originals live in the GitHub repo (covers/), the library only stores the ./covers/... path ---------- */
+const slugify = s => str(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'cover';
+const CoverStore = {
+  sess: new Map(),   // ./covers/x.jpg -> object URL of the file uploaded this visit, so it shows before Pages redeploys
+  cfg() { const c = (DB() && DB().settings.covers) || {}, m = /^([\w.-]+)\/([\w.-]+)$/.exec(str(c.repo).trim()); return { owner: m ? m[1] : '', repo: m ? m[2] : '', branch: str(c.branch).trim() || 'main' }; },
+  token() { try { return sessionStorage.getItem('plt.gh') || localStorage.getItem('plt.gh.keep') || ''; } catch (e) { return ''; } },
+  kept() { try { return !!localStorage.getItem('plt.gh.keep'); } catch (e) { return false; } },
+  setToken(tok, keep) {
+    try { sessionStorage.removeItem('plt.gh'); localStorage.removeItem('plt.gh.keep'); if (tok) (keep ? localStorage : sessionStorage).setItem(keep ? 'plt.gh.keep' : 'plt.gh', tok); } catch (e) { /* ignore */ }
+  },
+  ready() { const c = this.cfg(); return !!(c.owner && c.repo && this.token()); },
+  src(u) {
+    u = str(u); if (this.sess.has(u)) return this.sess.get(u);
+    if (/^\.\//.test(u)) { try { return new URL(u.slice(2), location.href).href; } catch (e) { return u; } }
+    return u;
+  },
+  rawUrl(path) { const c = this.cfg(); return c.owner ? `https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/${str(path).replace(/^\.\//, '')}` : ''; },
+  headers() { return { 'Authorization': 'Bearer ' + this.token(), 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; },
+  async gh(path, opt) {
+    const r = await fetch('https://api.github.com/' + path, Object.assign({ headers: this.headers() }, opt || {}));
+    if (r.ok) return r.json();
+    let m = ''; try { m = (await r.json()).message || ''; } catch (e) { /* ignore */ }
+    if (r.status === 401) throw new Error('GitHub rejected the token. Check that it is correct and has not expired.');
+    if (r.status === 403) throw new Error('GitHub refused: the token needs Contents: Read and write on this repository' + (m ? ' (' + m + ')' : '') + '.');
+    if (r.status === 404) throw new Error('Repository or branch not found, or the token has no access to it. Check owner/repo and branch.');
+    if (r.status === 413 || r.status === 422) throw new Error('GitHub could not accept that file' + (m ? ': ' + m : '') + '.');
+    throw new Error('GitHub error ' + r.status + (m ? ': ' + m : ''));
+  },
+  /* The file is sent exactly as picked: no resizing, no re-encoding. */
+  async upload(file, name) {
+    if (!/^image\//.test(file.type)) throw new Error('Please choose an image file.');
+    if (file.size > 50 * 1024 * 1024) throw new Error('That image is over 50 MB, which is too large for the GitHub API.');
+    const c = this.cfg(), ext = ((/\.([a-z0-9]{2,5})$/i.exec(file.name) || [])[1] || (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/\+.*/, '')).toLowerCase();
+    const path = `covers/${slugify(name || file.name)}-${Date.now()}.${ext}`;
+    const b64 = await new Promise((res, rej) => { const rd = new FileReader(); rd.onload = () => res(String(rd.result).split(',')[1] || ''); rd.onerror = () => rej(new Error('Could not read that image.')); rd.readAsDataURL(file); });
+    await this.gh(`repos/${c.owner}/${c.repo}/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: `Add cover ${file.name} [skip ci]`, content: b64, branch: c.branch }) });
+    const rel = './' + path; try { this.sess.set(rel, URL.createObjectURL(file)); } catch (e) { /* ignore */ }
+    return rel;
+  }
+};
+function coverSrc(u) { return CoverStore.src(u); }
+const cpAttr = u => /^\.\//.test(u) ? ` data-cp="${esc(u)}"` : '';
 
 /* =====================================================================
    Inline icons
@@ -1016,20 +1087,24 @@ function artSVG(seed, vinyl) {
 /* Cover for an album, optionally for one specific edition (override URL, vinyl disc for Vinyl LP) */
 function coverHTML(a, e, size) {
   const url = (e && e.editionCoverUrl) || a.coverUrl, vinyl = !!(e && e.format === 'Vinyl LP'), seed = a.primaryArtist + '|' + a.title;
-  if (url && validUrl(url)) return `<div class="cover ${size || 'md'}"><img src="${esc(coverSrc(url))}" alt="" loading="lazy" referrerpolicy="no-referrer" data-seed="${esc(seed)}" data-vinyl="${vinyl ? 1 : 0}"></div>`;
+  if (url && validUrl(url)) return `<div class="cover ${size || 'md'}"><img src="${esc(coverSrc(url))}"${cpAttr(url)} alt="" loading="lazy" referrerpolicy="no-referrer" data-seed="${esc(seed)}" data-vinyl="${vinyl ? 1 : 0}"></div>`;
   return `<div class="cover ${size || 'md'}">${artSVG(seed, vinyl)}</div>`;
 }
 document.addEventListener('error', e => {
   const el = e.target;
-  if (el && el.tagName === 'IMG' && el.dataset && el.dataset.seed !== undefined && el.parentElement) el.parentElement.innerHTML = artSVG(el.dataset.seed, el.dataset.vinyl === '1');
+  if (el && el.tagName === 'IMG' && el.dataset && el.dataset.seed !== undefined && el.parentElement) {
+    if (el.dataset.cp && !el.dataset.fb) { const u = CoverStore.rawUrl(el.dataset.cp); if (u) { el.dataset.fb = '1'; el.src = u; return; } }   // Pages has not deployed the file yet: read it straight from the repo
+    el.parentElement.innerHTML = artSVG(el.dataset.seed, el.dataset.vinyl === '1');
+  }
 }, true);
 
 /* =====================================================================
    Data model: Master Album -> Edition -> Track
    ===================================================================== */
-const KEY2 = 'plt.v2', KEY1 = 'plt.v1';
+/* One fixed storage key, independent of app version. plt.v2 / plt.v1 are only read once to migrate older saves and are never deleted. */
+const KEY = 'music_tracker_user_db_v1', KEY2 = 'plt.v2', KEY1 = 'plt.v1', KEY_CLEARED = 'music_tracker_cleared', KEY_BAK = 'music_tracker_user_db_backup', SCHEMA = 4;
 function emptyDB() {
-  return { version: 3, settings: { theme: 'dark', formula: { spin: 10, rating: 7.5 }, sync: { repo: '', path: 'data/music-tracker.json', branch: 'main', autoLoad: false, skipCi: true } }, albums: [], plays: [], snapshots: [], eras: [] };
+  return { version: 3, settings: { theme: 'dark', formula: { spin: 10, rating: 7.5 }, covers: { repo: '', branch: 'main' }, sync: { repo: '', path: 'data/music-tracker.json', branch: 'main', autoLoad: false, skipCi: true } }, schema: SCHEMA, albums: [], plays: [], snapshots: [], eras: [] };
 }
 /* legacy = data saved before v3: 1-5 star ratings (doubled to 1-10) and the old track-type list (split into Track Type + Track Release Type) */
 function normTrack(t, albumTitle, legacy, albumType) {
@@ -1057,8 +1132,9 @@ function normTrack(t, albumTitle, legacy, albumType) {
 }
 function normEdition(e, albumTitle, legacy, albumType) {
   e = e || {};
+  const et = EDITION_TYPES.includes(e.editionType) ? e.editionType : inferEdType(e.editionName, e.kind);
   return {
-    id: str(e.id) || uid(), editionName: str(e.editionName).trim() || 'Standard', kind: e.kind === 'single' ? 'single' : 'edition', catalogNumber: str(e.catalogNumber).trim(), format: FORMATS.includes(e.format) ? e.format : legacyFormat(e.format),
+    id: str(e.id) || uid(), editionName: str(e.editionName).trim() || 'Standard', editionType: et, kind: et === 'Pre-Release Single' ? 'single' : 'edition', catalogNumber: str(e.catalogNumber).trim(), format: FORMATS.includes(e.format) ? e.format : legacyFormat(e.format),
     editionReleaseDate: str(e.editionReleaseDate), variantNote: str(e.variantNote).trim(), ownershipStatus: OWNERSHIP.includes(e.ownershipStatus) ? e.ownershipStatus : 'Owned',
     editionCoverUrl: str(e.editionCoverUrl).trim(), tracks: (Array.isArray(e.tracks) ? e.tracks : []).filter(x => x && typeof x === 'object').map(x => normTrack(x, albumTitle, legacy, albumType))
   };
@@ -1081,8 +1157,10 @@ function normalizeDB(d) {
   o.settings = {
     theme: s.theme === 'light' ? 'light' : 'dark',
     formula: { spin: Number.isFinite(+fo.spin) ? +fo.spin : 10, rating: legacy ? round1(fr / 2) : fr },
+    covers: { repo: str(s.covers && s.covers.repo).trim(), branch: str(s.covers && s.covers.branch).trim() || 'main' },
     sync: Object.assign({}, base.settings.sync, s.sync || {})
   };
+  o.schema = SCHEMA;
   o.savedAt = +d.savedAt || 0;
   o.albums = (Array.isArray(d.albums) ? d.albums : []).filter(a => a && typeof a === 'object').map(a => normAlbum(a, legacy));
   const seen = new Set(), loc = new Map();
@@ -1158,20 +1236,34 @@ const Meta = {
   set(p) { Object.assign(this.d, p); try { localStorage.setItem('plt.meta', JSON.stringify(this.d)); } catch (e) { /* ignore */ } Sync.paint(); }
 };
 const Store = {
-  db: null, migrated: false, upgraded: false, hadLocal: false,
+  db: null, migrated: false, upgraded: false, hadLocal: false, corrupt: false,
+  /* Startup never replaces saved data. Order: current key, then older keys (copied forward). Sample data only when there is no saved data at all,
+     the user has never logged in on this browser, and has not cleared their data on purpose. */
   load() {
     Meta.load();
-    let raw = null; try { raw = localStorage.getItem(KEY2); } catch (e) { /* ignore */ }
-    if (raw) { try { const r = migrate(JSON.parse(raw)); this.db = r.db; this.hadLocal = true; if (r.upgraded) { this.upgraded = true; this.save(false); Meta.set({ dirty: true }); } return; } catch (e) { /* fall through */ } }
-    try {
-      const old = localStorage.getItem(KEY1);
-      if (old) { const r = migrate(JSON.parse(old)); this.db = r.db; this.migrated = true; this.hadLocal = true; this.save(false); Meta.set({ dirty: true }); return; }
-    } catch (e) { /* fall through */ }
-    this.db = Sample.build(); this.save(false);
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
+    for (const k of [KEY, KEY2, KEY1]) {
+      const raw = get(k); if (!raw) continue;
+      try {
+        const r = migrate(JSON.parse(raw)); this.db = r.db; this.hadLocal = true;
+        if (k === KEY1) this.migrated = true;
+        if (r.upgraded) { this.upgraded = true; keep(KEY_BAK, raw); this.save(false); Meta.set({ dirty: true }); }
+        else if (k !== KEY) this.save(false);
+        return;
+      } catch (e) { keep(KEY + '_unreadable_' + Date.now(), raw); this.corrupt = true; }
+    }
+    const cleared = get(KEY_CLEARED) === '1', loggedIn = !!Sync.who() || !!get('plt.auth');
+    this.db = (cleared || loggedIn) ? emptyDB() : Sample.build(); this.save(false);
   },
   save(markDirty) {
     if (markDirty !== false) this.db.savedAt = Date.now();
-    try { localStorage.setItem(KEY2, JSON.stringify(this.db)); } catch (e) { toast('Could not save to browser storage. Export a backup!', 'warn'); }
+    const json = JSON.stringify(this.db);
+    try { localStorage.setItem(KEY, json); }
+    catch (e) {
+      try { localStorage.removeItem(KEY2); localStorage.removeItem(KEY1); localStorage.setItem(KEY, json); }   // free space held by the old copies, then retry
+      catch (e2) { toast('Could not save to browser storage. Export a backup!', 'warn'); }
+    }
     if (markDirty !== false) { if (!Meta.d.dirty) Meta.set({ dirty: true }); Sync.schedule(); }
   }
 };
@@ -1747,12 +1839,12 @@ function albumDetailHTML(a) {
     <div class="rate-line">${a.albumRating ? stars10(a.albumRating, '1.2em') + `<b class="rnum">★ ${a.albumRating.toFixed(1)} / 10</b>` : '<span class="muted">Album not rated</span>'}${avg ? `<span class="muted">· avg track rating ${avg.toFixed(1)}</span>` : ''}</div>
     <div class="meta-grid"><div><small>Released</small><b>${esc(fmtRelease(a.releaseDate))}</b></div><div><small>Label</small><b>${esc(a.label) || '—'}</b></div><div><small>Era / playlist</small><b>${esc(a.era) || '—'}</b></div><div><small>Total spins</small><b>${fmtNum(total)}</b></div><div><small>Editions</small><b>${a.editions.length - nSingles}${nSingles ? ` + ${nSingles} single${nSingles === 1 ? '' : 's'}` : ''}</b></div></div>
     ${a.linerNotes ? `<p class="liner">${esc(a.linerNotes)}</p>` : ''}
-    <div class="row edit-only" style="margin-top:14px"><button class="btn" data-act="edit-album" data-id="${esc(a.id)}">${I.edit} Edit album</button><button class="btn" data-act="new-edition" data-id="${esc(a.id)}">${I.layers} Add edition</button><span class="grow"></span><button class="btn danger" data-act="del-album" data-id="${esc(a.id)}">${I.trash} Delete album</button></div>
+    <div class="row edit-only" style="margin-top:14px"><button class="btn" data-act="edit-album" data-id="${esc(a.id)}">${I.edit} Edit album</button><button class="btn" data-act="new-edition" data-id="${esc(a.id)}">${I.layers} + Add Edition / Reissue</button><span class="grow"></span><button class="btn danger" data-act="del-album" data-id="${esc(a.id)}">${I.trash} Delete album</button></div>
   </div></div></div>
-  <div class="ed-tabs" role="tablist" aria-label="Editions and pre-release singles">${a.editions.map(e => `<button class="ed-tab ${e.id === ed.id ? 'on' : ''}" role="tab" aria-selected="${e.id === ed.id}" data-act="ed-tab" data-id="${esc(e.id)}">${e.kind === 'single' ? '◇ ' : ''}${esc(e.editionName)}<em>${fmtNum(edSpins(e))}</em></button>`).join('')}<button class="ed-tab add edit-only" data-act="new-edition" data-id="${esc(a.id)}">+ Edition</button></div>
+  <div class="ed-tabs" role="tablist" aria-label="Editions and pre-release singles">${a.editions.map(e => `<button class="ed-tab ${e.id === ed.id ? 'on' : ''}" role="tab" aria-selected="${e.id === ed.id}" data-act="ed-tab" data-id="${esc(e.id)}">${e.kind === 'single' ? '◇ ' : ''}${esc(e.editionName)}${e.editionType !== 'Standard' && e.kind !== 'single' && norm(e.editionName) !== norm(e.editionType) ? ` <small class="ed-type">${esc(e.editionType)}</small>` : ''}<em>${fmtNum(edSpins(e))}</em></button>`).join('')}<button class="ed-tab add edit-only" data-act="new-edition" data-id="${esc(a.id)}">+ Edition</button></div>
   <div class="card ed-panel">
-    <div class="ed-top">${coverHTML(a, ed, 'lg')}
-      <div class="info"><div class="chips-row">${ed.kind === 'single' ? '<span class="badge ed">Pre-release single</span>' : ''}${fmtBadge(ed.format)}${statusBadge(ed.ownershipStatus)}</div>
+    <div class="ed-top"><div class="ed-cover" ${(ed.editionCoverUrl || a.coverUrl) ? `data-act="view-cover" data-id="${esc(a.id)}" data-ed="${esc(ed.id)}" title="View original cover"` : ''}>${coverHTML(a, ed, 'lg')}${(ed.editionCoverUrl || a.coverUrl) ? `<button class="btn sm ed-view" type="button" data-act="view-cover" data-id="${esc(a.id)}" data-ed="${esc(ed.id)}">${I.expand} View Original Cover</button>` : ''}</div>
+      <div class="info"><div class="chips-row">${ed.kind === 'single' ? '<span class="badge ed">Pre-release single</span>' : (ed.editionType !== 'Standard' ? `<span class="badge ed">${esc(ed.editionType)}</span>` : '')}${fmtBadge(ed.format)}${statusBadge(ed.ownershipStatus)}</div>
         <h2>${esc(a.title)} <span class="muted">· ${esc(ed.editionName)}</span></h2>
         ${ed.variantNote ? `<div class="muted" style="margin-top:2px">${esc(ed.variantNote)}</div>` : ''}
         <div class="meta-grid"><div><small>Catalog #</small><b>${esc(ed.catalogNumber) || '—'}</b></div><div><small>Edition release</small><b>${esc(fmtRelease(ed.editionReleaseDate || ''))}</b></div><div><small>Tracks</small><b>${ed.tracks.length}</b></div><div><small>Runtime</small><b>${fmtRuntime(edDur(ed))}</b></div><div><small>Edition spins</small><b>${fmtNum(es)}</b></div><div><small>Share of album</small><b>${total ? Math.round(es / total * 100) + '%' : '—'}</b></div></div>
@@ -1881,7 +1973,7 @@ function cleanupStub(a) { if (a && a.auto && albumsMissingTracks(a)) DB().albums
 function edRowHTML(r) {
   const single = r.kind === 'single', locked = r.tracks > 0;
   return `<div class="edrow" data-kind="${r.kind}"><input type="hidden" name="ed_id" value="${esc(r.id)}"><input type="hidden" name="ed_kind" value="${r.kind}">
-    <span class="badge ${single ? 'ed' : 'genre'}">${single ? 'Pre-release single' : 'Edition'}</span>
+    ${single ? '<input type="hidden" name="ed_type" value="Pre-Release Single"><span class="badge ed">Pre-release single</span>' : `<label class="f"><span class="sr">Edition type</span><select name="ed_type" aria-label="Edition / release type">${options(EDITION_TYPES.filter(x => x !== 'Pre-Release Single'), r.type || 'Standard')}</select></label>`}
     <label class="f nm"><span class="sr">Name</span><input name="ed_name" value="${esc(r.name)}" list="dl-editions" placeholder="${single ? 'Single title (blank = album title)' : 'Standard, Deluxe, Reissue, Vinyl…'}" aria-label="${single ? 'Pre-release single name' : 'Edition name'}"></label>
     <label class="f"><span class="sr">Format</span><select name="ed_format" aria-label="Format">${options(FORMATS, r.format)}</select></label>
     <button type="button" class="btn sm danger" data-act="ed-row-del" ${locked ? 'disabled title="This one has tracks. Delete it from the album page."' : 'title="Remove"'} aria-label="Remove">${I.trash}</button>
@@ -1890,17 +1982,22 @@ function edRowHTML(r) {
 function albumModal(id) {
   const a = id ? A(id) : null; if (id && !a) return;
   const v = a || { title: '', primaryArtist: '', featuredArtists: [], releaseDate: '', releaseType: 'Album', primaryGenre: '', subGenres: [], label: '', era: '', albumRating: 0, coverUrl: '', linerNotes: '' };
-  const rows = a ? a.editions.map(e => ({ id: e.id, kind: e.kind, name: e.editionName, format: e.format, tracks: e.tracks.length })) : [{ id: '', kind: 'edition', name: 'Standard', format: 'Digital Stream', tracks: 0 }];
+  const rows = a ? a.editions.map(e => ({ id: e.id, kind: e.kind, type: e.editionType, name: e.editionName, format: e.format, tracks: e.tracks.length })) : [{ id: '', kind: 'edition', type: 'Standard', name: 'Standard', format: 'Digital Stream', tracks: 0 }];
   Modal.open(`<div class="modal-head"><h2>${a ? 'Edit album' : 'Add album'}</h2><button class="btn sm ghost x" data-act="close" aria-label="Close">${I.x}</button></div>
   <form id="album-form" data-id="${esc(id || '')}" autocomplete="off">
     <div class="form-grid">
       ${Field.text('1. Artist name', 'primaryArtist', v.primaryArtist, { req: true, list: 'dl-artists' })}${Field.text('2. Release name', 'title', v.title, { req: true })}
       <label class="f full">3. Release type<select name="releaseType">${options(RELEASE_TYPES, v.releaseType)}</select></label>
     </div>
-    <fieldset class="sec"><legend>4. Editions &amp; pre-release singles</legend>
+    ${a ? '' : `<fieldset class="sec" id="parent-box" style="display:none"><legend>Link to Parent Album (optional)</legend>
+      <p class="hint" style="margin-top:0">Is this a reissue, deluxe, anniversary or pre-release single of an album you already have? Pick the parent and it is added under that album as its own edition, so spins roll up into the parent.</p>
+      <label class="f full">Parent album<select name="parentId" id="parent-sel"><option value="">None: create a new standalone album</option>${DB().albums.slice().sort((x, y) => x.primaryArtist.localeCompare(y.primaryArtist) || x.title.localeCompare(y.title)).map(x => `<option value="${esc(x.id)}">${esc(x.primaryArtist)} - ${esc(x.title)}</option>`).join('')}</select></label>
+      <div class="hint" id="parent-hint"></div>
+      <label class="f full" id="parent-clone" style="display:none">Start the tracklist from<select name="parentClone" id="parent-clone-sel"></select></label></fieldset>`}
+    <fieldset class="sec" id="ed-fs"><legend>4. Editions &amp; pre-release singles</legend>
       <p class="hint" style="margin-top:0">Attach the editions of this album (Standard, Deluxe, Reissue, Vinyl…) and any pre-release singles that belong to it. Each keeps its own tracklist, and every spin rolls up into this album.</p>
       <div id="ed-builder">${rows.map(edRowHTML).join('')}</div>
-      <div class="row"><button type="button" class="btn sm" data-act="ed-row-add" data-kind="edition">${I.plus} Add edition</button><button type="button" class="btn sm" data-act="ed-row-add" data-kind="single">${I.plus} Add pre-release single</button></div>
+      <div class="row"><button type="button" class="btn sm" data-act="ed-row-add" data-kind="edition">${I.plus} Add edition / reissue</button><button type="button" class="btn sm" data-act="ed-row-add" data-kind="single">${I.plus} Add pre-release single</button></div>
     </fieldset>
     <div class="form-grid" style="margin-top:14px">${coverField('5. Artwork', 'coverUrl', v.coverUrl, v.primaryArtist + '|' + v.title)}</div>
     <details class="more"><summary>More details (optional)</summary><div class="form-grid" style="margin-top:12px">
@@ -1914,14 +2011,52 @@ function albumModal(id) {
     <div class="modal-foot"><button type="button" class="btn" data-act="close">Cancel</button><button type="submit" class="btn primary">${a ? 'Save album' : 'Add album'}</button></div>
   </form>`, 'wide');
 }
+function syncParent(form) {
+  const box = $('#parent-box', form); if (!box) return;
+  const rt = form.elements.releaseType.value, sel = form.elements.parentId, linkable = LINKABLE.includes(rt) && DB().albums.length > 0;
+  box.style.display = linkable ? '' : 'none';
+  if (!linkable && sel.value) sel.value = '';
+  const par = sel.value ? A(sel.value) : null, hint = $('#parent-hint', form), cl = $('#parent-clone', form);
+  $('#ed-fs', form).style.display = par ? 'none' : '';
+  cl.style.display = par ? '' : 'none';
+  if (par) {
+    const cur = form.elements.parentClone.value;
+    form.elements.parentClone.innerHTML = '<option value="">Start with an empty tracklist</option>' + par.editions.map(e => `<option value="${esc(e.id)}">${esc(edTypeLabel(e))} (${e.tracks.length} track${e.tracks.length === 1 ? '' : 's'})</option>`).join('');
+    form.elements.parentClone.value = par.editions.some(e => e.id === cur) ? cur : defaultEd(par).id;
+    hint.className = 'hint ok'; hint.textContent = `Will be added to “${par.title}” as a ${rt} edition named “${form.elements.title.value.trim() || 'this release'}”.`;
+  } else if (linkable) {
+    const nt = nameKey(form.elements.title.value), na = norm(form.elements.primaryArtist.value);
+    const guess = nt && DB().albums.find(x => (!na || norm(x.primaryArtist) === na) && nt.length > nameKey(x.title).length && nt.startsWith(nameKey(x.title) + ' '));
+    hint.className = 'hint'; hint.textContent = guess ? `This looks like part of “${guess.title}”. Select it above to nest it.` : '';
+  }
+}
+/* Adds a new release as an edition of an existing parent album (TLOAS: The Encore -> TLOAS) */
+function addLinkedEdition(parent, fields, fd) {
+  const type = EDITION_TYPES.includes(fields.releaseType) ? fields.releaseType : 'Standard';
+  const e = normEdition({ id: uid(), editionName: fields.title, editionType: type, format: 'Digital Stream', ownershipStatus: 'Digital Only', editionReleaseDate: fields.releaseDate, editionCoverUrl: fields.coverUrl, tracks: [] }, parent.title, false, parent.releaseType);
+  const src = parent.editions.find(x => x.id === String(fd.get('parentClone') || ''));
+  if (src) e.tracks = src.tracks.map(t => normTrack(Object.assign({}, t, { id: uid(), spins: 0 }), parent.title, false, parent.releaseType));
+  const disc = lastDisc(e), parsed = parseTracklist(String(fd.get('ed_tracks') || ''), disc, nextTrackNumber(e, disc));
+  parsed.tracks.forEach(t => e.tracks.push(normTrack(Object.assign({ id: uid() }, t), parent.title, false, parent.releaseType)));
+  /* a placeholder album created earlier from standalone tracks with this exact name is folded into the edition, listens included */
+  let moved = 0; const stub = DB().albums.find(x => x !== parent && x.auto && norm(x.title) === norm(fields.title) && norm(x.primaryArtist) === norm(parent.primaryArtist));
+  if (stub) { stub.editions.forEach(se => se.tracks.forEach(t => { e.tracks.push(t); moved++; })); DB().plays.forEach(p => { if (p.albumId === stub.id) { p.albumId = parent.id; p.editionId = e.id; } }); DB().albums.splice(DB().albums.indexOf(stub), 1); }
+  parent.editions.push(e); EdSel[parent.id] = e.id;
+  commit(); Modal.close();
+  toast(`Added “${e.editionName}” under “${parent.title}” as ${/^[AEIOU]/i.test(type) ? 'an' : 'a'} ${type}.` + (moved ? ` Linked ${moved} existing track${moved === 1 ? '' : 's'}.` : ''));
+  openAlbum(parent.id, e.id);
+}
 function saveAlbum(form) {
+  if (!form.dataset.id && form.elements.parentId && form.elements.parentId.value && !form.elements.primaryArtist.value.trim()) { const p = A(form.elements.parentId.value); if (p) form.elements.primaryArtist.value = p.primaryArtist; }
   const fd = new FormData(form), g = k => String(fd.get(k) || '').trim(), id = form.dataset.id;
   if (!g('title') || !g('primaryArtist')) { toast('Artist name and release name are required.', 'warn'); return; }
   let cover = g('coverUrl'); if (cover && !validUrl(cover)) { toast('Artwork must be an image upload or a URL starting with http(s)://. Using generated art instead.', 'warn'); cover = ''; }
   const fields = { title: g('title'), primaryArtist: g('primaryArtist'), featuredArtists: arr(g('featuredArtists')), releaseDate: g('releaseDate'), releaseType: RELEASE_TYPES.includes(g('releaseType')) ? g('releaseType') : 'Album', primaryGenre: g('primaryGenre'), subGenres: arr(g('subGenres')), label: g('label'), era: g('era'), albumRating: rate10(g('albumRating')), coverUrl: cover, linerNotes: String(fd.get('linerNotes') || '') };
-  const ids = fd.getAll('ed_id'), kinds = fd.getAll('ed_kind'), names = fd.getAll('ed_name'), fmts = fd.getAll('ed_format');
-  const rows = ids.map((x, i) => ({ id: String(x), kind: kinds[i] === 'single' ? 'single' : 'edition', name: String(names[i] || '').trim(), format: FORMATS.includes(fmts[i]) ? fmts[i] : 'Digital Stream' }));
-  const mk = r => normEdition({ id: uid(), editionName: r.name || (r.kind === 'single' ? fields.title : 'Standard'), kind: r.kind, format: r.format, ownershipStatus: r.format === 'Digital Stream' ? 'Digital Only' : 'Owned', tracks: [] }, fields.title, false, fields.releaseType);
+  const parentRow = !id && fd.get('parentId') && LINKABLE.includes(fields.releaseType) ? A(String(fd.get('parentId'))) : null;
+  if (parentRow) { addLinkedEdition(parentRow, fields, fd); return; }
+  const ids = fd.getAll('ed_id'), kinds = fd.getAll('ed_kind'), names = fd.getAll('ed_name'), fmts = fd.getAll('ed_format'), types = fd.getAll('ed_type');
+  const rows = ids.map((x, i) => ({ id: String(x), kind: kinds[i] === 'single' ? 'single' : 'edition', type: kinds[i] === 'single' ? 'Pre-Release Single' : (EDITION_TYPES.includes(types[i]) ? types[i] : 'Standard'), name: String(names[i] || '').trim(), format: FORMATS.includes(fmts[i]) ? fmts[i] : 'Digital Stream' }));
+  const mk = r => normEdition({ id: uid(), editionName: r.name || (r.kind === 'single' ? fields.title : (r.type && r.type !== 'Standard' ? r.type : 'Standard')), editionType: r.type, kind: r.kind, format: r.format, ownershipStatus: r.format === 'Digital Stream' ? 'Digital Only' : 'Owned', tracks: [] }, fields.title, false, fields.releaseType);
   let a, linked = 0;
   if (id) {
     a = A(id); if (!a) return; Object.assign(a, fields);
@@ -1929,17 +2064,17 @@ function saveAlbum(form) {
     a.editions = a.editions.filter(e => keep.has(e.id) || e.tracks.length); // an edition that has tracks is never dropped silently
     rows.forEach(r => {
       const e = r.id ? a.editions.find(x => x.id === r.id) : null;
-      if (e) { e.editionName = r.name || e.editionName; e.kind = r.kind; e.format = r.format; } else if (!r.id) a.editions.push(mk(r));
+      if (e) { e.editionName = r.name || e.editionName; e.editionType = r.type; e.kind = r.kind; e.format = r.format; } else if (!r.id) a.editions.push(mk(r));
     });
-    if (!a.editions.length) a.editions.push(mk({ kind: 'edition', name: 'Standard', format: 'Digital Stream' }));
+    if (!a.editions.length) a.editions.push(mk({ kind: 'edition', type: 'Standard', name: 'Standard', format: 'Digital Stream' }));
   } else {
     /* A placeholder album created earlier from a standalone track (same artist and name) is adopted, so those tracks link up automatically */
     const stub = DB().albums.find(x => x.auto && norm(x.title) === norm(fields.title) && norm(x.primaryArtist) === norm(fields.primaryArtist));
-    const pool = stub ? stub.editions.slice() : [], built = [], list = rows.length ? rows : [{ id: '', kind: 'edition', name: 'Standard', format: 'Digital Stream' }];
+    const pool = stub ? stub.editions.slice() : [], built = [], list = rows.length ? rows : [{ id: '', kind: 'edition', type: 'Standard', name: 'Standard', format: 'Digital Stream' }];
     const parsed = parseTracklist(String(fd.get('ed_tracks') || ''), 1, 1);
     list.forEach(r => {
       let e;
-      if (r.kind === 'edition' && pool.length) { e = pool.shift(); e.editionName = r.name || e.editionName; e.format = r.format; linked += e.tracks.length; } else e = mk(r);
+      if (r.kind === 'edition' && pool.length) { e = pool.shift(); e.editionName = r.name || e.editionName; e.editionType = r.type; e.format = r.format; linked += e.tracks.length; } else e = mk(r);
       built.push(e);
     });
     const first = built.find(e => e.kind !== 'single') || built[0];
@@ -1957,29 +2092,30 @@ function saveAlbum(form) {
 function editionModal(albumId, id) {
   const a = A(albumId); if (!a) return;
   const e = id ? a.editions.find(x => x.id === id) : null; if (id && !e) return;
-  const v = e || { editionName: '', kind: 'edition', catalogNumber: '', format: 'Digital Stream', editionReleaseDate: '', variantNote: '', ownershipStatus: 'Owned', editionCoverUrl: '' };
-  Modal.open(`<div class="modal-head"><h2>${e ? 'Edit edition' : 'Add edition'}</h2><span class="muted">${esc(a.title)}</span><button class="btn sm ghost x" data-act="close" aria-label="Close">${I.x}</button></div>
+  const v = e || { editionName: '', kind: 'edition', editionType: a.editions.some(x => x.editionType === 'Standard') ? 'Reissue' : 'Standard', catalogNumber: '', format: 'Digital Stream', editionReleaseDate: '', variantNote: '', ownershipStatus: 'Owned', editionCoverUrl: '' };
+  Modal.open(`<div class="modal-head"><h2>${e ? 'Edit edition' : 'Add edition / sub-release'}</h2><span class="muted">${esc(a.title)}</span><button class="btn sm ghost x" data-act="close" aria-label="Close">${I.x}</button></div>
   <form id="edition-form" data-album="${esc(albumId)}" data-id="${esc(id || '')}" data-seed="${esc(a.primaryArtist + '|' + a.title)}" autocomplete="off">
     <div class="form-grid">
-      ${Field.text('Edition name', 'editionName', v.editionName, { req: true, list: 'dl-editions', ph: 'Deluxe, Reissue, Japanese Bonus, Collector\'s Vinyl…' })}
-      <label class="f">Kind<select name="kind"><option value="edition" ${v.kind !== 'single' ? 'selected' : ''}>Edition of the album</option><option value="single" ${v.kind === 'single' ? 'selected' : ''}>Pre-release single</option></select></label>
+      ${Field.text('Edition / sub-release title', 'editionName', v.editionName, { req: true, list: 'dl-editions', ph: 'e.g. ' + a.title + ': The Encore' })}
+      <label class="f">Edition / release type<select name="editionType">${options(EDITION_TYPES, v.editionType)}</select></label>
       ${Field.select('Format', 'format', FORMATS, v.format)}${Field.select('Ownership status', 'ownershipStatus', OWNERSHIP, v.ownershipStatus)}
       ${Field.text('Catalog number', 'catalogNumber', v.catalogNumber)}${Field.text('Edition release date', 'editionReleaseDate', v.editionReleaseDate, { type: 'date' })}
       ${Field.text('Variant note', 'variantNote', v.variantNote, { ph: 'e.g. Translucent Copper Vinyl, Photobook Ver. A', full: true })}
-      ${coverField('Edition artwork (optional override)', 'editionCoverUrl', v.editionCoverUrl, a.primaryArtist + '|' + a.title)}
+      ${coverField('Edition artwork (optional, own full-resolution cover)', 'editionCoverUrl', v.editionCoverUrl, a.primaryArtist + '|' + a.title)}
     </div>
     ${e ? '' : `<fieldset class="sec"><legend>Tracklist</legend><div class="form-grid">
       <label class="f full">Clone tracklist from existing edition<select name="clone"><option value="">Start empty</option>${a.editions.map(x => `<option value="${esc(x.id)}" ${x.id === EdSel[a.id] ? 'selected' : ''}>${esc(x.editionName)} (${x.tracks.length} track${x.tracks.length === 1 ? '' : 's'})</option>`).join('')}</select></label>
       <label class="f full">Bonus tracks to append (optional), e.g. <code>14. Bonus Track - 03:30</code><textarea name="bonus" style="font-family:var(--mono);font-size:.88rem" placeholder="Numbers are optional. Unnumbered lines continue after the last cloned track."></textarea></label>
     </div><p class="hint" style="margin-bottom:0">Cloned tracks keep their metadata, but start with 0 spins.</p></fieldset>`}
-    <div class="modal-foot"><button type="button" class="btn" data-act="close">Cancel</button><button type="submit" class="btn primary">${e ? 'Save edition' : 'Add edition'}</button></div>
+    <div class="modal-foot"><button type="button" class="btn" data-act="close">Cancel</button><button type="submit" class="btn primary">${e ? 'Save edition' : 'Add edition / reissue'}</button></div>
   </form>`, 'wide');
 }
 function saveEdition(form) {
   const a = A(form.dataset.album); if (!a) return;
   const fd = new FormData(form), g = k => String(fd.get(k) || '').trim(), id = form.dataset.id;
   let cover = g('editionCoverUrl'); if (cover && !validUrl(cover)) { toast('Artwork must be an upload or a URL starting with http(s)://. Ignoring it.', 'warn'); cover = ''; }
-  const fields = { editionName: g('editionName') || 'Standard', kind: g('kind') === 'single' ? 'single' : 'edition', catalogNumber: g('catalogNumber'), format: g('format'), ownershipStatus: g('ownershipStatus'), editionReleaseDate: g('editionReleaseDate'), variantNote: g('variantNote'), editionCoverUrl: cover };
+  const etype = EDITION_TYPES.includes(g('editionType')) ? g('editionType') : 'Standard';
+  const fields = { editionName: g('editionName') || etype, editionType: etype, kind: etype === 'Pre-Release Single' ? 'single' : 'edition', catalogNumber: g('catalogNumber'), format: g('format'), ownershipStatus: g('ownershipStatus'), editionReleaseDate: g('editionReleaseDate'), variantNote: g('variantNote'), editionCoverUrl: cover };
   if (id) { const e = a.editions.find(x => x.id === id); if (!e) return; Object.assign(e, fields); }
   else {
     const src = a.editions.find(x => x.id === g('clone'));
@@ -2044,14 +2180,21 @@ function durHint(el) {
   if (!s) { h.textContent = 'mm:ss or hh:mm:ss'; h.className = 'hint'; return; }
   const n = normDur(s); h.textContent = n ? `${durSec(n)} seconds (${n})` : 'Use mm:ss (03:45) or hh:mm:ss (01:14:20)'; h.className = 'hint ' + (n ? 'ok' : 'warn');
 }
+/* "TLOAS: The Encore" typed as the album name resolves to that edition under its parent album */
+function findByEdition(artist, title) {
+  const nt = norm(title); if (!nt) return null;
+  for (const a of DB().albums) { if (artist && norm(a.primaryArtist) !== norm(artist)) continue; const e = a.editions.find(x => norm(x.editionName) === nt && norm(a.title) !== nt); if (e) return { a, e }; }
+  return null;
+}
 function syncTrackLink(form) {
   const sel = form && form.elements.edition, hint = $('#t-link-hint', form); if (!sel) return;
-  const artist = form.elements.artist.value.trim(), name = form.elements.album.value.trim(), a = name ? findAlbum(artist, name) : null, keep = sel.value || form.dataset.edkeep;
+  const artist = form.elements.artist.value.trim(), name = form.elements.album.value.trim(), direct = name ? findAlbum(artist, name) : null, via = !direct && name ? findByEdition(artist, name) : null, a = direct || (via && via.a);
+  const keep = sel.value || form.dataset.edkeep;
   if (a) {
     sel.disabled = false;
-    sel.innerHTML = `<option value="">Auto: ${esc(a.editions[0].editionName)}</option>` + a.editions.map(e => `<option value="${esc(e.id)}">${e.kind === 'single' ? 'Single: ' : ''}${esc(e.editionName)} · ${esc(e.format)}</option>`).join('');
-    if (a.editions.some(e => e.id === keep)) sel.value = keep;
-    hint.className = 'hint ok'; hint.textContent = `Links to “${a.title}” by ${a.primaryArtist}. Pick the edition or single this track belongs to.`;
+    sel.innerHTML = a.editions.map(e => `<option value="${esc(e.id)}">${esc(edTypeLabel(e))} · ${esc(e.format)}${e === defaultEd(a) ? ' (default)' : ''}</option>`).join('');
+    sel.value = a.editions.some(e => e.id === keep) ? keep : (via ? via.e.id : defaultEd(a).id);
+    hint.className = 'hint ok'; hint.textContent = `Links to “${a.title}” by ${a.primaryArtist}. Pick the edition, reissue or single this track belongs to. Spins roll up into the album.`;
   } else {
     sel.disabled = true; sel.innerHTML = '<option value="">No matching album yet</option>';
     hint.className = 'hint'; hint.textContent = name ? `No album named “${name}” yet. A placeholder is created now and links up automatically when you add that album.` : 'Leave Album name empty to save a standalone track. It becomes its own single.';
@@ -2059,9 +2202,10 @@ function syncTrackLink(form) {
 }
 /* Decide which album and edition a track belongs to, creating a placeholder album when none exists yet */
 function placeTrack(artist, albumName, edId, title, cur) {
-  const db = DB(); let a = null;
+  const db = DB(); let a = null, hit = null;
   if (albumName) {
     a = cur && norm(albumName) === norm(cur.a.title) ? cur.a : findAlbum(artist, albumName);
+    if (!a) { hit = findByEdition(artist, albumName); if (hit) a = hit.a; }
     if (!a) { a = normAlbum({ id: uid(), title: albumName, primaryArtist: artist, releaseType: 'Album', auto: true, createdAt: Date.now(), editions: [{ id: uid(), editionName: 'Standard', format: 'Digital Stream', ownershipStatus: 'Digital Only', tracks: [] }] }); db.albums.push(a); }
   } else if (cur && cur.a.auto && cur.a.releaseType === 'Single' && cur.a.editions.length === 1 && cur.a.editions[0].tracks.length === 1) {
     a = cur.a; a.title = title; a.primaryArtist = artist; // a standalone single follows its track
@@ -2069,7 +2213,7 @@ function placeTrack(artist, albumName, edId, title, cur) {
     a = db.albums.find(x => x.auto && x.releaseType === 'Single' && norm(x.title) === norm(title) && norm(x.primaryArtist) === norm(artist));
     if (!a) { a = normAlbum({ id: uid(), title, primaryArtist: artist, releaseType: 'Single', auto: true, createdAt: Date.now(), editions: [{ id: uid(), editionName: 'Standard', format: 'Digital Stream', ownershipStatus: 'Digital Only', tracks: [] }] }); db.albums.push(a); }
   }
-  return { a, e: a.editions.find(x => x.id === edId) || a.editions[0] };
+  return { a, e: a.editions.find(x => x.id === edId) || (hit && hit.e) || defaultEd(a) };
 }
 function saveTrack(form) {
   const fd = new FormData(form), g = k => String(fd.get(k) || '').trim(), id = form.dataset.id, cur = id ? TT(id) : null;
@@ -2273,7 +2417,13 @@ const Sync = {
     const { data: row, error } = await c.from('tracker_sync').select('data,updated_at').eq('user_id', this.user.id).maybeSingle();
     if (error) throw error;
     const M = Meta.d, has = !!(row && row.data && Array.isArray(row.data.albums)), rAt = has ? (Date.parse(row.updated_at) || 0) : 0;
-    if (!has) return this.upload();
+    const cloudEmpty = !has || (!row.data.albums.length && !(Array.isArray(row.data.plays) && row.data.plays.length));
+    if (cloudEmpty) {   // an empty cloud never receives sample data, and never wipes real local data
+      if (DB().albums.some(a => !a.sample)) return this.upload();
+      let cleared = ''; try { cleared = localStorage.getItem(KEY_CLEARED) || ''; } catch (e) { /* ignore */ }
+      if (!DB().albums.length && !DB().plays.length && cleared !== '1') { Store.db = Sample.build(); Store.save(false); Idx.rebuild(); App.refreshLists(); App.refresh(); }
+      return this.done();
+    }
     if (M.remoteAt && M.remoteAt === rAt) return M.dirty ? this.upload() : this.done();
     const localReal = DB().albums.some(a => !a.sample);
     if (!localReal || (!M.dirty && M.remoteAt)) return this.adopt(row.data, rAt);
@@ -2295,6 +2445,7 @@ const Sync = {
   },
   adopt(data, rAt) {
     const theme = DB().settings.theme, db = migrate(data).db;
+    const cv = DB().settings.covers; if (!db.settings.covers.repo && cv.repo) db.settings.covers = cv;
     db.settings.theme = theme; db.savedAt = rAt; Store.db = db; Store.save(false); Idx.rebuild();
     Meta.set({ dirty: false, remoteAt: rAt, syncedAt: Date.now() });
     Theme.apply(); App.refreshLists(); App.refresh(); this.setState('synced');
@@ -2351,12 +2502,12 @@ async function authSubmit(form, mode) {
   catch (e) { say((e && e.message) || String(e), 'err'); }
 }
 
-function coverPreview(value, seed) { return value && validUrl(value) ? `<img src="${esc(coverSrc(value))}" alt="" referrerpolicy="no-referrer" data-seed="${esc(seed)}" data-vinyl="0">` : artSVG(seed, false); }
+function coverPreview(value, seed) { return value && validUrl(value) ? `<img src="${esc(coverSrc(value))}"${cpAttr(value)} alt="" referrerpolicy="no-referrer" data-seed="${esc(seed)}" data-vinyl="0">` : artSVG(seed, false); }
 function coverField(label, name, value, seed) {
   return `<div class="f2 full" data-seed="${esc(seed || 'cover')}"><span>${label}</span><div class="cover-row"><div class="cover-prev" data-prev="${name}" aria-label="Artwork preview">${coverPreview(value, seed || 'cover')}</div>
     <div class="cover-ctl"><input type="text" name="${name}" value="${esc(value)}" data-cover-input placeholder="Image URL (optional) or upload below" autocomplete="off">
     <div class="row"><button type="button" class="btn" data-act="pick-cover" data-for="${name}">${I.upload} Upload image</button><button type="button" class="btn ghost sm" data-act="clear-cover" data-for="${name}">Remove</button><input type="file" accept="image/*" data-cover-for="${name}" hidden></div>
-    <div class="hint" data-cover-status="${name}">Uploaded images are resized and stored with your library, so they sync too. Or paste an image URL.</div></div></div></div>`;
+    <div class="hint" data-cover-status="${name}">${CoverStore.ready() ? 'Uploads the original, untouched file to your GitHub covers/ folder. Only the short path is stored.' : 'GitHub cover storage is not set up (Account &amp; Sync). Uploads will be resized and stored with your library. Or paste an image URL.'}</div></div></div></div>`;
 }
 function refreshPreviews(form) {
   $$('.cover-prev', form).forEach(box => {
@@ -2387,16 +2538,24 @@ async function onCoverPick(el) {
   const form = el.closest('form'), file = el.files && el.files[0]; if (!form || !file) return;
   const name = el.dataset.coverFor, target = form.elements[name], status = form.querySelector(`[data-cover-status="${name}"]`);
   const say = (t, cls) => { if (status) { status.textContent = t; status.className = 'hint ' + (cls || ''); } };
-  say('Optimizing…');
-  try { const url = await localCover(file); target.value = url; refreshPreviews(form); say(`Saved a resized copy (${Math.round(url.length / 1024)} KB). It syncs with your library.`, 'ok'); }
-  catch (e) { say(e.message, 'err'); }
+  const label = (form.elements.title && form.elements.title.value) || (form.elements.editionName && form.elements.editionName.value) || file.name;
+  try {
+    if (CoverStore.ready()) {
+      say(`Uploading the original (${(file.size / 1048576).toFixed(1)} MB) to GitHub…`);
+      const rel = await CoverStore.upload(file, label); target.value = rel; refreshPreviews(form);
+      say(`Saved the untouched original to ${rel.slice(2)}. Only this path is stored in your library.`, 'ok');
+    } else {
+      say('Optimizing…'); const url = await localCover(file); target.value = url; refreshPreviews(form);
+      say(`GitHub cover storage is not set up, so a resized copy (${Math.round(url.length / 1024)} KB) was saved with your library. Set it up in Account & Sync for full-resolution originals.`, 'ok');
+    }
+  } catch (e) { say(e.message || String(e), 'err'); }
   el.value = '';
 }
 function exportObj() { return Object.assign({ app: 'personalised-music-listening-tracker', exportedAt: new Date().toISOString() }, JSON.parse(JSON.stringify(DB()))); }
 function applyImport(raw) {
   if (!raw || typeof raw !== 'object' || (!Array.isArray(raw.albums) && !Array.isArray(raw.tracks))) { toast('That file is not a valid tracker backup.', 'warn'); return false; }
-  const theme = DB().settings.theme, sync = DB().settings.sync, r = migrate(raw), db = r.db;
-  db.settings.theme = theme; db.settings.sync = sync; Store.db = db; Theme.apply(); commit();
+  const theme = DB().settings.theme, sync = DB().settings.sync, cv = DB().settings.covers, r = migrate(raw), db = r.db;
+  db.settings.theme = theme; db.settings.sync = sync; if (!db.settings.covers.repo) db.settings.covers = cv; Store.db = db; Theme.apply(); commit();
   const nt = db.albums.reduce((s, a) => s + a.editions.reduce((x, e) => x + e.tracks.length, 0), 0);
   toast(`Loaded ${db.albums.length} albums, ${nt} tracks, ${db.plays.length} listens` + (r.migrated ? ' (upgraded from the older flat format).' : '.')); return true;
 }
@@ -2408,8 +2567,17 @@ Views.data = {
     el.innerHTML = `<section>
     <div class="page-head"><div><h1>Account &amp; Sync</h1><p class="sub">Your library is always saved on this device. Log in to keep it in sync across devices.</p></div></div>
     <div class="card" id="acct" style="margin-bottom:18px"></div>
+    <div class="card" id="cover-card" style="margin-bottom:18px"><h2>${I.upload} Cover storage (GitHub)</h2>
+      <p class="d">Uploaded cover art is saved at full original quality in your repo's <code>covers/</code> folder. Only the short path (like <code>./covers/name-123.jpg</code>) is stored in your library, so cloud sync stays fast.</p>
+      <div class="form-grid"><label class="f">Repository (owner/repo)<input name="gh-repo" placeholder="yourname/music-tracker" value="${esc(DB().settings.covers.repo)}" autocomplete="off" spellcheck="false"></label>
+        <label class="f">Branch<input name="gh-branch" placeholder="main" value="${esc(DB().settings.covers.branch)}" autocomplete="off" spellcheck="false"></label>
+        <label class="f" style="grid-column:1/-1">GitHub token<input name="gh-token" type="password" placeholder="${CoverStore.token() ? 'Token saved. Paste a new one to replace it.' : 'github_pat_…'}" autocomplete="off" spellcheck="false"></label></div>
+      <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" name="gh-keep" ${CoverStore.kept() ? 'checked' : ''} style="width:auto"> Remember the token on this device</label>
+      <div class="row"><button class="btn primary" type="button" data-act="gh-save">Save</button><button class="btn" type="button" data-act="gh-test">Test connection</button><button class="btn ghost" type="button" data-act="gh-forget">Forget token</button></div>
+      <div class="status gh-status" role="status"></div>
+      <p class="hint">Create a fine-grained token (github.com &gt; Settings &gt; Developer settings) for this one repository with <b>Contents: Read and write</b>. Without "Remember", the token is kept only until you close the tab. It is never synced, exported or stored in your library. Repository and branch names do sync.</p></div>
     <div class="cards">
-      <div class="card"><h2>${I.file} Backup &amp; restore</h2><p class="d">Save the whole library as a JSON file (for example into your GitHub repo), or restore one. Older backups are upgraded automatically.</p>
+      <div class="card"><h2>${I.file} Backup &amp; restore</h2><p class="d">Save the whole library as a JSON file (for example into your GitHub repo), or restore one. Older backups are upgraded automatically. Your data lives in this browser and your cloud account, not in <code>index.html</code>, so replacing the file on GitHub never touches it.</p>
         <div class="row"><button class="btn primary" data-act="backup-open">${I.download} Export / Import JSON</button></div>
         <div class="stat-line" id="data-stats"></div></div>
       <div class="card"><h2>${I.list} CSV export</h2><p class="d">Open your history, catalog or rankings in any spreadsheet app.</p>
@@ -2536,10 +2704,34 @@ const Actions = {
   'rate-clear'(a) { const box = a.closest('[data-rate]'); $('[data-rate-input]', box).value = ''; syncRate(box, $('[data-rate-input]', box)); },
   'track-info'(a) { trackDetail(a.dataset.id); },
   ttab(a) { activateTab(a.closest('form'), a.dataset.tab); },
-  'ed-row-add'(a) { const b = $('#ed-builder'); b.insertAdjacentHTML('beforeend', edRowHTML({ id: '', kind: a.dataset.kind, name: '', format: 'Digital Stream', tracks: 0 })); const i = $$('input[name=ed_name]', b); i[i.length - 1].focus(); },
+  'ed-row-add'(a) { const b = $('#ed-builder'), hasStd = $$('select[name=ed_type]', b).some(x => x.value === 'Standard'); b.insertAdjacentHTML('beforeend', edRowHTML({ id: '', kind: a.dataset.kind, type: a.dataset.kind === 'single' ? 'Pre-Release Single' : (hasStd ? 'Reissue' : 'Standard'), name: '', format: 'Digital Stream', tracks: 0 })); const i = $$('input[name=ed_name]', b); i[i.length - 1].focus(); },
   'ed-row-del'(a) { if (!a.disabled) a.closest('.edrow').remove(); },
   'clear-cover'(a) { const f = a.closest('form'), i = f.elements[a.dataset.for]; i.value = ''; refreshPreviews(f); const s = $(`[data-cover-status="${a.dataset.for}"]`, f); if (s) { s.textContent = 'Image removed. Generated art will be used.'; s.className = 'hint'; } },
   spin(a) { spinTrack(a.dataset.id); },
+  'view-cover'(a) {
+    const al = A(a.dataset.id), ed = al && al.editions.find(x => x.id === a.dataset.ed), u = ed && (ed.editionCoverUrl || al.coverUrl) || (al && al.coverUrl);
+    if (!al || !u) return;
+    Modal.open(`<div class="modal-head"><h2>${esc(al.title)} <span class="muted">· cover</span></h2><button class="btn sm ghost x" data-act="close" aria-label="Close">${I.x}</button></div>
+      <div class="lightbox"><img src="${esc(coverSrc(u))}"${cpAttr(u)} alt="Original cover of ${esc(al.title)}" referrerpolicy="no-referrer" data-seed="${esc(al.primaryArtist + '|' + al.title)}" data-vinyl="0"></div>
+      <div class="row end" style="margin-top:12px"><a class="btn" href="${esc(coverSrc(u))}" target="_blank" rel="noopener">Open original in a new tab</a><button class="btn primary" data-act="close">Close</button></div>`);
+  },
+  'gh-save'(a) {
+    const box = a.closest('#cover-card'), st = box.querySelector('.gh-status'), say = (t, c) => { st.textContent = t; st.className = 'status gh-status ' + (c || ''); };
+    const repo = box.querySelector('[name=gh-repo]').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, ''), branch = box.querySelector('[name=gh-branch]').value.trim() || 'main', keep = box.querySelector('[name=gh-keep]').checked;
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { say('Enter the repository as owner/repo, for example yourname/music-tracker.', 'err'); return; }
+    const tok = box.querySelector('[name=gh-token]').value.trim();
+    DB().settings.covers = { repo, branch }; Store.save();
+    CoverStore.setToken(tok || CoverStore.token(), keep); box.querySelector('[name=gh-token]').value = '';
+    say('Saved. Cover uploads now go to ' + repo + ' (' + branch + ', covers/).' + (CoverStore.token() ? '' : ' Add a token to enable uploads.'), 'ok');
+  },
+  async 'gh-test'(a) {
+    const box = a.closest('#cover-card'), st = box.querySelector('.gh-status'), say = (t, c) => { st.textContent = t; st.className = 'status gh-status ' + (c || ''); };
+    const c = CoverStore.cfg(); if (!c.owner || !CoverStore.token()) { say('Save the repository and a token first.', 'err'); return; }
+    say('Testing…');
+    try { const r = await CoverStore.gh(`repos/${c.owner}/${c.repo}`); await CoverStore.gh(`repos/${c.owner}/${c.repo}/branches/${encodeURIComponent(c.branch)}`); say(r.permissions && r.permissions.push === false ? 'Connected, but this token cannot write to the repository.' : `Connected to ${r.full_name}. Uploads will go to ${c.branch}/covers/.`, r.permissions && r.permissions.push === false ? 'err' : 'ok'); }
+    catch (e) { say(e.message, 'err'); }
+  },
+  'gh-forget'(a) { CoverStore.setToken('', false); const st = a.closest('#cover-card').querySelector('.gh-status'); st.textContent = 'Token removed from this browser.'; st.className = 'status gh-status ok'; },
   'open-album'(a) { Modal.close(); openAlbum(a.dataset.id, a.dataset.ed); },
   'ed-tab'(a) { const r = Idx.editions.get(a.dataset.id); if (r) { EdSel[r.a.id] = r.e.id; Views.albums.update(); } },
   'new-album'() { albumModal(null); },
@@ -2602,12 +2794,13 @@ const Actions = {
     const ids = new Set(DB().albums.filter(a => a.sample).map(a => a.id));
     DB().albums = DB().albums.filter(a => !a.sample); DB().plays = DB().plays.filter(p => !ids.has(p.albumId)); DB().snapshots = DB().snapshots.filter(s => !s.sample);
     DB().eras = DB().eras.filter(e => DB().albums.some(a => norm(a.era) === norm(e)));
+    try { localStorage.setItem(KEY_CLEARED, '1'); } catch (e) { /* ignore */ }
     commit(); toast('Sample data cleared.');
   },
-  'load-sample'() { const g = Sample.generate(); DB().albums.push(...g.albums); DB().plays.push(...g.plays); DB().snapshots.push(...g.snapshots); DB().eras = ['Late Night Synth', '2026 Favorites']; commit(); toast('Sample data loaded.'); },
+  'load-sample'() { try { localStorage.removeItem(KEY_CLEARED); } catch (e) { /* ignore */ } const g = Sample.generate(); DB().albums.push(...g.albums); DB().plays.push(...g.plays); DB().snapshots.push(...g.snapshots); DB().eras = ['Late Night Synth', '2026 Favorites']; commit(); toast('Sample data loaded.'); },
   async wipe() {
-    if (!(await ask('Erase ALL albums, editions, tracks, listens, snapshots and eras from this browser? This cannot be undone.', 'Erase everything', true))) return;
-    const theme = DB().settings.theme; Store.db = emptyDB(); Store.db.settings.theme = theme; QS.a = QS.e = QS.t = ''; commit(); toast('All data erased.');
+    if (!(await ask('Erase ALL albums, editions, tracks, listens, snapshots and eras from this browser and, if you are logged in, from your cloud copy? This cannot be undone.', 'Erase everything', true))) return;
+    const theme = DB().settings.theme, cv = DB().settings.covers; try { localStorage.setItem(KEY_CLEARED, '1'); } catch (e) { /* ignore */ } Store.db = emptyDB(); Store.db.settings.theme = theme; Store.db.settings.covers = cv; QS.a = QS.e = QS.t = ''; commit(); toast('All data erased.');
   },
   'backup-open'() { Modal.open(`<div class="modal-head"><h2>${I.file} Export / Import JSON</h2><button class="btn sm ghost x" data-act="close" aria-label="Close">${I.x}</button></div>
     <p class="muted" style="margin-top:0">A manual backup of your whole library. Importing replaces the current data on this device (and syncs to the cloud if you are logged in).</p>
@@ -2883,7 +3076,7 @@ Views.turntable = {
     if (pickKey !== K.pick) {
       K.pick = pickKey;
       $('#tt-pick').innerHTML = mode === 'album' && DB().albums.length ? `<div class="form-grid" style="margin:12px 0 4px"><label class="f">Album<select id="tt-album">${DB().albums.slice().sort((x, y) => x.primaryArtist.localeCompare(y.primaryArtist) || x.title.localeCompare(y.title)).map(a => `<option value="${esc(a.id)}" ${a.id === Deck.albumId ? 'selected' : ''}>${esc(a.primaryArtist)} - ${esc(a.title)}</option>`).join('')}</select></label>
-        <label class="f">Edition<select id="tt-edition">${(alb ? alb.editions : []).map(e => `<option value="${esc(e.id)}" ${ed && e.id === ed.id ? 'selected' : ''}>${esc(e.editionName)}${e.kind === 'single' ? ' (single)' : ''}</option>`).join('')}</select></label></div>` : '';
+        <label class="f">Edition<select id="tt-edition">${(alb ? alb.editions : []).map(e => `<option value="${esc(e.id)}" ${ed && e.id === ed.id ? 'selected' : ''}>${esc(edTypeLabel(e))}</option>`).join('')}</select></label></div>` : '';
     }
     // list
     const listKey = [mode, P.idx, P.queue.length, ed ? ed.id : '', DB().plays.length, Deck.sel, P.tf.size, P.playing ? 1 : 0].join('|');
@@ -2954,6 +3147,7 @@ const App = {
       if (el.classList && el.classList.contains('tp-seek')) { Player.dragging = true; Player.seek(el.value / 1000 * Player.dur()); }
       if (el.id === 't-dur') durHint(el);
       if (el.id === 't-album' || el.id === 't-artist') syncTrackLink(el.form);
+      if (el.form && el.form.id === 'album-form' && (el.name === 'title' || el.name === 'primaryArtist')) syncParent(el.form);
       if (el.form && (el.dataset.coverInput !== undefined || el.name === 'title' || el.name === 'primaryArtist')) refreshPreviews(el.form);
       if (el.id === 'bulk-text') bulkPreview();
       if (el.id === 'bt-text' || el.id === 'bt-disc' || el.name === 'bt-mode') btPreview();
@@ -2965,6 +3159,7 @@ const App = {
       if (el.id === 'qs-track') { QS.t = el.value; fillQuick(); const r = QS.t ? TT(QS.t) : null; $('#q-rating').value = r && r.t.trackRating ? r.t.trackRating : ''; }
       if (el.name === 'bt-mode') btPreview();
       if (el.dataset.coverFor !== undefined) onCoverPick(el);
+      if (el.form && el.form.id === 'album-form' && (el.name === 'releaseType' || el.name === 'parentId')) syncParent(el.form);
       if (el.id === 'tt-album') { Deck.albumId = el.value; Deck.editionId = ''; Views.turntable.sync(); }
       if (el.id === 'tt-edition') { Deck.editionId = el.value; Views.turntable.sync(); }
       if (el.id === 'aud-folder' || el.id === 'aud-files') { Player.addFiles(el.files); el.value = ''; }
@@ -2992,6 +3187,7 @@ const App = {
     this.route();
     if (Store.migrated || Store.upgraded) { toast('Your data was upgraded: ratings now use a 1–10 scale and tracks have new fields. Nothing was lost.'); Store.migrated = Store.upgraded = false; }
     Sync.boot();
+    if (Store.corrupt) toast('Your saved data could not be read. A copy was kept in this browser, and nothing was overwritten. Import a backup or log in to restore.', 'warn');
     window.addEventListener('online', () => Sync.wake());
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - Sync.lastRun > 20000) Sync.wake(); });
     setInterval(() => { if (!document.hidden && navigator.onLine !== false) Sync.wake(); }, 60000);
@@ -3016,12 +3212,12 @@ const App = {
     fill('#dl-artists', uniqSorted(db.albums.map(a => a.primaryArtist))); fill('#dl-genres', uniqSorted(db.albums.map(albGenre).concat(['Rock', 'Pop', 'Hip-Hop', 'Electronic', 'Jazz', 'Classical', 'R&B', 'Folk', 'Metal', 'Indie'])));
     fill('#dl-labels', uniqSorted(db.albums.map(a => a.label))); fill('#dl-eras', allEras()); fill('#dl-editions', EDITION_NAMES); fill('#dl-langs', LANGS); fill('#dl-keys', KEYS); fill('#dl-used-langs', uniqSorted(langs));
     const tv = fn => uniqSorted(db.albums.flatMap(a => a.editions.flatMap(e => e.tracks.map(t => fn(t)))));
-    fill('#dl-albums', uniqSorted(db.albums.map(a => a.title))); fill('#dl-themes', tv(t => t.mainTheme).concat(tv(t => t.subTheme))); fill('#dl-seasons', tv(t => t.seasonalEvent).concat(['Spring', 'Summer', 'Autumn', 'Winter', 'Christmas', 'Halloween', "Valentine's Day", 'New Year']));
+    fill('#dl-albums', uniqSorted(db.albums.map(a => a.title).concat(db.albums.flatMap(a => a.editions.filter(e => e.kind !== 'single' && norm(e.editionName) !== norm(a.title) && e.editionType !== 'Standard').map(e => e.editionName))))); fill('#dl-themes', tv(t => t.mainTheme).concat(tv(t => t.subTheme))); fill('#dl-seasons', tv(t => t.seasonalEvent).concat(['Spring', 'Summer', 'Autumn', 'Winter', 'Christmas', 'Halloween', "Valentine's Day", 'New Year']));
     fill('#dl-styles', tv(t => t.style));
   }
 };
 
-window.__PLT = { Player, Sync, fmtSecs };
+window.__PLT = { Player, Sync, fmtSecs, Calc, DB };
 App.init();
 })();
 
