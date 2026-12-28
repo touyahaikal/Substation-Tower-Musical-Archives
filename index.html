@@ -886,6 +886,59 @@ body.has-mini main{padding-bottom:calc(var(--mph,0px) + 90px)}
 }
 @media (max-width:360px){.art-trk .acts .lbl-x{display:none}}
 @media (min-width:900px) and (max-width:1279px){.nav a{padding:8px 5px;font-size:.8rem}}
+
+/* ===== Release dates, pre-release singles, track mapping ===== */
+.badge.pre{background:rgba(255,184,77,.14);color:var(--accent3);border-color:rgba(255,184,77,.45);margin-left:6px;white-space:nowrap}
+.rollout{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;border-left:2px solid var(--line);padding-left:12px}
+.rollout li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:.85rem;position:relative}
+.rollout li::before{content:"";position:absolute;left:-17px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--accent2)}
+.rollout li.single::before{background:var(--accent3)}.rollout li.album::before{background:var(--accent)}
+.rollout .rd{color:var(--mute);font-variant-numeric:tabular-nums}
+.rollout .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rollout em{font-style:normal;color:var(--mute);font-size:.75rem}
+.rollout.mini{margin:8px 0 0;font-size:.78rem;width:100%;text-align:left}
+.rollout.mini li{grid-template-columns:66px minmax(0,1fr)}.rollout.mini em{display:none}
+.art-sec-h select{min-width:0}
+.edrow .dt{grid-column:span 2}
+.edrow .stk{grid-column:1/-1}
+.edrow .stk textarea{min-height:64px;font-family:var(--mono);font-size:.86rem}
+.sync-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 110px;gap:10px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
+.sync-row .sr-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sync-row .sr-t b{overflow-wrap:anywhere}.sync-row .sr-t small{color:var(--mute)}
+.sync-row .sr-t .badge{align-self:flex-start}
+.sync-row [hidden]{display:none!important}
+.sync-row .sr-n{grid-column:3}
+@media (max-width:640px){.sync-row{grid-template-columns:1fr 1fr}.sync-row .sr-t{grid-column:1/-1}.sync-row .sr-m{grid-column:1/-1}.sync-row .sr-n{grid-column:1}.rollout li{grid-template-columns:82px minmax(0,1fr)}.rollout em{display:none}}
+
+/* ===== Era / Rollout timeline ===== */
+.vsw{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-right:auto;max-width:100%}
+.vsw button{background:var(--card2);color:var(--mute);border:0;padding:8px 14px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;min-height:40px}
+.vsw button+button{border-left:1px solid var(--line)}
+.vsw button.on{background:var(--accent);color:#fff}
+.vsw button:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
+.era-list{display:flex;flex-direction:column;gap:16px}
+.era-card{padding:16px}
+.era-head{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:12px}
+.era-cv .cover{width:72px;height:72px}
+.era-ti{min-width:0}.era-ti b{font-size:1.1rem;overflow-wrap:anywhere}.era-ti small{display:block;color:var(--mute);margin-top:4px}
+.era-ti .chips-row{margin-top:4px}
+.era-line{list-style:none;margin:0;padding:0 0 0 22px;position:relative}
+.era-line::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:2px;background:linear-gradient(to bottom,var(--accent3),var(--accent),var(--accent2));border-radius:2px}
+.stage{position:relative;padding:6px 0 14px}
+.stage:last-child{padding-bottom:2px}
+.stage .dot{position:absolute;left:-22px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--accent)}
+.stage.s1 .dot{border-color:var(--accent3)}.stage.s3 .dot{border-color:var(--accent2)}
+.st-h{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.st-blk{margin-bottom:10px}.st-blk:last-child{margin-bottom:0}
+.era-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.era-item:hover{border-color:var(--accent)}
+.era-item .cover{width:52px;height:52px;flex:none}
+.era-item .ei-t{display:flex;flex-direction:column;min-width:0}.era-item b{overflow-wrap:anywhere}.era-item small{color:var(--mute)}
+.era-tr{list-style:none;margin:8px 0 0 6px;padding:0;display:flex;flex-direction:column;gap:5px}
+.era-tr li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.86rem}
+.era-tr .tt{font-weight:600;overflow-wrap:anywhere}
+.era-note{color:var(--mute);font-size:.82rem;margin:6px 0 0 6px;overflow-wrap:anywhere}
+@media (max-width:640px){.era-head{grid-template-columns:56px minmax(0,1fr)}.era-cv .cover{width:56px;height:56px}.era-play{grid-column:1/-1;justify-self:stretch}.vsw{width:100%}.vsw button{flex:1}}
 </style>
 </head>
 <body>
@@ -1196,6 +1249,7 @@ function normTrack(t, albumTitle, legacy, albumType) {
   const dur = normDur(t.duration), collab = arr(t.collaborators != null ? t.collaborators : t.featuredArtists), s = k => str(t[k]).trim();
   return {
     id: str(t.id) || uid(), artist: s('artist'), discNumber: clamp(parseInt(t.discNumber, 10) || 1, 1, 99), trackNumber: clamp(parseInt(t.trackNumber, 10) || 1, 1, 999),
+    singleTrackNumber: clamp(parseInt(t.singleTrackNumber, 10) || 0, 0, 999), albumTrackNumber: clamp(parseInt(t.albumTrackNumber, 10) || 0, 0, 999), singleEditionId: str(t.singleEditionId).trim(),
     title, trackType: type, releaseType: rel, duration: dur, durationSec: durSec(dur), collaborators: collab, explicit: t.explicit === true || t.explicit === 1 || t.explicit === '1' || t.explicit === 'explicit',
     lyrics: str(t.lyrics), mainTheme: s('mainTheme'), subTheme: s('subTheme'), seasonalEvent: s('seasonalEvent'), genre: s('genre'), style: s('style'),
     producers: str(t.producers != null ? t.producers : t.producersCredits).trim(), songwriters: s('songwriters'), mixEngineers: s('mixEngineers'), composers: s('composers'), instrumentals: s('instrumentals'), masteringStyle: s('masteringStyle'),
@@ -1237,6 +1291,7 @@ function normalizeDB(d) {
   o.schema = SCHEMA;
   o.savedAt = +d.savedAt || 0;
   o.albums = (Array.isArray(d.albums) ? d.albums : []).filter(a => a && typeof a === 'object').map(a => normAlbum(a, legacy));
+  fixNums(o);
   const seen = new Set(), loc = new Map();
   const uniq = obj => { if (seen.has(obj.id)) obj.id = uid(); seen.add(obj.id); };
   o.albums.forEach(a => { uniq(a); a.editions.forEach(e => { uniq(e); e.tracks.forEach(t => { uniq(t); loc.set(t.id, { a, e }); }); }); });
@@ -1338,6 +1393,7 @@ const Store = {
   },
   save(markDirty) {
     if (markDirty !== false) this.db.savedAt = Date.now();
+    fixNums(this.db);
     const json = JSON.stringify(this.db);
     try { localStorage.setItem(KEY, json); }
     catch (e) {
@@ -1893,13 +1949,13 @@ Views.log = {
 
 /* ---------- Albums & Editions (catalog + detail) ---------- */
 const AlbumS = { q: '', type: '', genre: '', own: '', format: '', era: '', sort: 'recent' };
-const ASORTS = { recent: 'Recently played', added: 'Recently added', spins: 'Most spins', rating: 'Highest rated', title: 'Title A–Z', artist: 'Artist A–Z', release: 'Newest release' };
-function trackRow(t, multi, a) {
+const ASORTS = { recent: 'Recently played', added: 'Recently added', spins: 'Most spins', rating: 'Highest rated', title: 'Title A–Z', artist: 'Artist A–Z', newest: 'Newest first', oldest: 'Oldest first (debut → latest)' };
+function trackRow(t, multi, a, ed) {
   const tt = (t.trackType !== 'Solo' ? typeBadge(t.trackType) : '') + (t.releaseType !== 'Album Track' ? relBadge(t.releaseType) : '');
   const who = t.artist && norm(t.artist) !== norm(a.primaryArtist) ? esc(t.artist) + (t.collaborators.length ? ' · ' : '') : '';
   const collab = who || t.collaborators.length ? `<span class="feat">${who}${t.collaborators.length ? 'with ' + esc(t.collaborators.join(', ')) : ''}</span>` : '';
-  return `<tr><td class="c-num num">${fmtTrackNo(t, multi)}</td>
-    <td class="c-title">${Player.btn(t.id)}<button class="linklike tlink" data-act="track-info" data-id="${esc(t.id)}" title="Track details"><b>${esc(t.title)}</b></button>${exBadge(t)}${collab}${tt ? `<span class="feat lbl-d">${tt}</span>` : ''}${t.notes ? `<span class="feat">${esc(t.notes.length > 60 ? t.notes.slice(0, 60) + '…' : t.notes)}</span>` : ''}</td>
+  return `<tr><td class="c-num num">${numCell(t, multi, a, ed)}</td>
+    <td class="c-title">${Player.btn(t.id)}<button class="linklike tlink" data-act="track-info" data-id="${esc(t.id)}" title="Track details"><b>${esc(t.title)}</b></button>${exBadge(t)}${relNote(t, a, ed)}${collab}${tt ? `<span class="feat lbl-d">${tt}</span>` : ''}${t.notes ? `<span class="feat">${esc(t.notes.length > 60 ? t.notes.slice(0, 60) + '…' : t.notes)}</span>` : ''}</td>
     <td class="num hm">${esc(t.duration) || '—'}</td><td class="hm ht">${esc(t.producers) || '—'}</td><td class="hm">${esc(t.language) || '—'}</td>
     <td class="num hm">${t.bpm || '—'}</td><td class="hm ht">${esc(t.musicalKey) || '—'}</td><td class="hm">${starsRO(t.trackRating)}</td><td class="hm">${statusBadge(t.status)}</td>
     <td class="num hm"><b>${fmtNum(t.spins)}</b></td>
@@ -1908,10 +1964,10 @@ function trackRow(t, multi, a) {
 }
 function albumDetailHTML(a) {
   const ed = a.editions.find(e => e.id === EdSel[a.id]) || a.editions[0]; EdSel[a.id] = ed.id;
-  const tracks = sortTracks(ed), multi = discCount(ed) > 1;
+  const tracks = viewTracks(a, ed), multi = ed.kind !== 'single' && discCount(ed) > 1;
   let rows = '', curDisc = null;
-  tracks.forEach(t => { if (multi && t.discNumber !== curDisc) { curDisc = t.discNumber; rows += `<tr class="disc"><td colspan="12">Disc ${curDisc}</td></tr>`; } rows += trackRow(t, multi, a); });
-  const total = albSpins(a), es = edSpins(ed), avg = avgRating(a), nSingles = a.editions.filter(e => e.kind === 'single').length;
+  tracks.forEach(t => { if (multi && t.discNumber !== curDisc) { curDisc = t.discNumber; rows += `<tr class="disc"><td colspan="12">Disc ${curDisc}</td></tr>`; } rows += trackRow(t, multi, a, ed); });
+  const total = albSpins(a), es = edShown(a, ed), avg = avgRating(a), nSingles = a.editions.filter(e => e.kind === 'single').length;
   return `<a class="back" href="#/albums">${I.back} All albums</a>
   <div class="card"><div class="album-head"><div class="info">
     <div class="chips-row"><span class="badge genre">${esc(a.releaseType)}</span>${albGenre(a) ? `<span class="badge genre">${esc(albGenre(a))}</span>` : ''}${a.subGenres.map(s => `<span class="badge tag">#${esc(s)}</span>`).join('')}${a.auto ? '<span class="badge" title="Created automatically from a track. Add the album to fill in its details.">auto-created</span>' : ''}</div>
@@ -1919,17 +1975,18 @@ function albumDetailHTML(a) {
     <div class="artist"><b>${aLink(a.primaryArtist)}</b>${a.featuredArtists.length ? ' feat. ' + a.featuredArtists.map(n => aLink(n)).join(', ') : ''}</div>
     <div class="rate-line">${a.albumRating ? stars10(a.albumRating, '1.2em') + `<b class="rnum">★ ${a.albumRating.toFixed(1)} / 10</b>` : '<span class="muted">Album not rated</span>'}${avg ? `<span class="muted">· avg track rating ${avg.toFixed(1)}</span>` : ''}</div>
     <div class="meta-grid"><div><small>Released</small><b>${esc(fmtRelease(a.releaseDate))}</b></div><div><small>Label</small><b>${esc(a.label) || '—'}</b></div><div><small>Era / playlist</small><b>${esc(a.era) || '—'}</b></div><div><small>Total spins</small><b>${fmtNum(total)}</b></div><div><small>Editions</small><b>${a.editions.length - nSingles}${nSingles ? ` + ${nSingles} single${nSingles === 1 ? '' : 's'}` : ''}</b></div></div>
+    ${rolloutHTML(a)}
     ${a.linerNotes ? `<p class="liner">${esc(a.linerNotes)}</p>` : ''}
-    <div class="row edit-only" style="margin-top:14px"><button class="btn" data-act="edit-album" data-id="${esc(a.id)}">${I.edit} Edit album</button><button class="btn" data-act="new-edition" data-id="${esc(a.id)}">${I.layers} + Add Edition / Reissue</button><span class="grow"></span><button class="btn danger" data-act="del-album" data-id="${esc(a.id)}">${I.trash} Delete album</button></div>
+    <div class="row edit-only" style="margin-top:14px"><button class="btn" data-act="edit-album" data-id="${esc(a.id)}">${I.edit} Edit album</button><button class="btn" data-act="new-edition" data-id="${esc(a.id)}">${I.layers} + Add Edition / Reissue</button>${nSingles ? `<button class="btn" data-act="sync-single" data-album="${esc(a.id)}">${I.layers} Sync Pre-Release Single to Album</button>` : ''}<span class="grow"></span><button class="btn danger" data-act="del-album" data-id="${esc(a.id)}">${I.trash} Delete album</button></div>
   </div></div></div>
-  <div class="ed-tabs" role="tablist" aria-label="Editions and pre-release singles">${a.editions.map(e => `<button class="ed-tab ${e.id === ed.id ? 'on' : ''}" role="tab" aria-selected="${e.id === ed.id}" data-act="ed-tab" data-id="${esc(e.id)}">${e.kind === 'single' ? '◇ ' : ''}${esc(e.editionName)}${e.editionType !== 'Standard' && e.kind !== 'single' && norm(e.editionName) !== norm(e.editionType) ? ` <small class="ed-type">${esc(e.editionType)}</small>` : ''}<em>${fmtNum(edSpins(e))}</em></button>`).join('')}<button class="ed-tab add edit-only" data-act="new-edition" data-id="${esc(a.id)}">+ Edition</button></div>
+  <div class="ed-tabs" role="tablist" aria-label="Editions and pre-release singles">${a.editions.map(e => `<button class="ed-tab ${e.id === ed.id ? 'on' : ''}" role="tab" aria-selected="${e.id === ed.id}" data-act="ed-tab" data-id="${esc(e.id)}">${e.kind === 'single' ? '◇ ' : ''}${esc(e.editionName)}${e.editionType !== 'Standard' && e.kind !== 'single' && norm(e.editionName) !== norm(e.editionType) ? ` <small class="ed-type">${esc(e.editionType)}</small>` : ''}<em>${fmtNum(edShown(a, e))}</em></button>`).join('')}<button class="ed-tab add edit-only" data-act="new-edition" data-id="${esc(a.id)}">+ Edition</button></div>
   <div class="card ed-panel">
     <div class="ed-top"><div class="ed-cover" ${(ed.editionCoverUrl || a.coverUrl) ? `data-act="view-cover" data-id="${esc(a.id)}" data-ed="${esc(ed.id)}" title="View original cover"` : ''}>${coverHTML(a, ed, 'lg')}${(ed.editionCoverUrl || a.coverUrl) ? `<button class="btn sm ed-view" type="button" data-act="view-cover" data-id="${esc(a.id)}" data-ed="${esc(ed.id)}">${I.expand} View Original Cover</button>` : ''}</div>
       <div class="info"><div class="chips-row">${ed.kind === 'single' ? '<span class="badge ed">Pre-release single</span>' : (ed.editionType !== 'Standard' ? `<span class="badge ed">${esc(ed.editionType)}</span>` : '')}${fmtBadge(ed.format)}${statusBadge(ed.ownershipStatus)}</div>
         <h2>${esc(a.title)} <span class="muted">· ${esc(ed.editionName)}</span></h2>
         ${ed.variantNote ? `<div class="muted" style="margin-top:2px">${esc(ed.variantNote)}</div>` : ''}
-        <div class="meta-grid"><div><small>Catalog #</small><b>${esc(ed.catalogNumber) || '—'}</b></div><div><small>Edition release</small><b>${esc(fmtRelease(ed.editionReleaseDate || ''))}</b></div><div><small>Tracks</small><b>${ed.tracks.length}</b></div><div><small>Runtime</small><b>${fmtRuntime(edDur(ed))}</b></div><div><small>Edition spins</small><b>${fmtNum(es)}</b></div><div><small>Share of album</small><b>${total ? Math.round(es / total * 100) + '%' : '—'}</b></div></div>
-        <div class="row edit-only"><button class="btn" data-act="edit-edition" data-id="${esc(ed.id)}">${I.edit} Edit edition</button><button class="btn danger" data-act="del-edition" data-id="${esc(ed.id)}">${I.trash} Delete edition</button></div>
+        <div class="meta-grid"><div><small>Catalog #</small><b>${esc(ed.catalogNumber) || '—'}</b></div><div><small>Edition release</small><b>${esc(fmtRelease(ed.editionReleaseDate || ''))}</b></div><div><small>Tracks</small><b>${tracks.length}</b></div><div><small>Runtime</small><b>${fmtRuntime(tracks.reduce((q, t) => q + durSec(t.duration), 0))}</b></div><div><small>Edition spins</small><b>${fmtNum(es)}</b></div><div><small>Share of album</small><b>${total ? Math.round(es / total * 100) + '%' : '—'}</b></div></div>
+        <div class="row edit-only">${ed.kind === 'single' ? `<button class="btn primary" data-act="sync-single" data-album="${esc(a.id)}" data-single="${esc(ed.id)}">${I.layers} Sync Pre-Release Single to Album</button>` : ''}<button class="btn" data-act="edit-edition" data-id="${esc(ed.id)}">${I.edit} Edit edition</button><button class="btn danger" data-act="del-edition" data-id="${esc(ed.id)}">${I.trash} Delete edition</button></div>
       </div></div>
     <div class="section-h"><h2>Tracklist</h2><span class="grow"></span><button class="btn sm edit-only" data-act="new-track" data-id="${esc(ed.id)}">${I.plus} Add track</button><button class="btn sm primary edit-only" data-act="bulk-tracks" data-id="${esc(ed.id)}">${I.upload} Bulk add / paste list</button></div>
     ${tracks.length ? `<div class="tbl-wrap"><table class="tracklist"><thead><tr><th class="num">#</th><th>Title</th><th class="num hm">Time</th><th class="hm ht">Producers</th><th class="hm">Lang</th><th class="num hm">BPM</th><th class="hm ht">Key</th><th class="hm">Rating</th><th class="hm">Status</th><th class="num hm">Spins</th><th class="edit-only"></th></tr></thead><tbody>${rows}</tbody></table></div>`
@@ -1978,12 +2035,12 @@ Views.albums = {
     const sorters = {
       recent: (x, y) => (Idx.albLast.get(y.id) || 0) - (Idx.albLast.get(x.id) || 0) || y.createdAt - x.createdAt, added: (x, y) => y.createdAt - x.createdAt,
       spins: (x, y) => albSpins(y) - albSpins(x), rating: (x, y) => rating(y) - rating(x) || albSpins(y) - albSpins(x), title: (x, y) => x.title.localeCompare(y.title),
-      artist: (x, y) => x.primaryArtist.localeCompare(y.primaryArtist) || x.title.localeCompare(y.title), release: (x, y) => str(y.releaseDate).localeCompare(str(x.releaseDate))
+      artist: (x, y) => x.primaryArtist.localeCompare(y.primaryArtist) || x.title.localeCompare(y.title), newest: dateSort(-1), oldest: dateSort(1), release: dateSort(-1)
     };
     list.sort(sorters[AlbumS.sort] || sorters.recent);
     const nEd = db.albums.reduce((s, a) => s + a.editions.length, 0);
     $('#alb-sub').textContent = `${fmtNum(list.length)} of ${fmtNum(db.albums.length)} albums · ${fmtNum(nEd)} editions`;
-    $('#alb-results').innerHTML = list.length ? `<div class="lib-grid">${list.map(a => `<button class="tile" data-act="open-album" data-id="${esc(a.id)}">${coverHTML(a, a.editions.length === 1 ? a.editions[0] : null, 'lg')}<div><b>${esc(a.title)}</b><span class="s">${aLink(a.primaryArtist)}${a.releaseDate ? ' · ' + esc(a.releaseDate.slice(0, 4)) : ''}</span></div><div class="foot"><span class="badge genre">${esc(a.releaseType)}</span><span class="spin">${fmtNum(albSpins(a))} spins</span></div><div class="foot">${starsRO(a.albumRating)}<span class="badge ed">${a.editions.length} edition${a.editions.length === 1 ? '' : 's'}</span></div></button>`).join('')}</div>`
+    $('#alb-results').innerHTML = list.length ? `<div class="lib-grid">${list.map(a => `<button class="tile" data-act="open-album" data-id="${esc(a.id)}">${coverHTML(a, a.editions.length === 1 ? a.editions[0] : null, 'lg')}<div><b>${esc(a.title)}</b><span class="s">${aLink(a.primaryArtist)}${relRaw(a) ? ' · ' + esc(fmtRel(relRaw(a))) : ''}</span></div><div class="foot"><span class="badge genre">${esc(a.releaseType)}</span><span class="spin">${fmtNum(albSpins(a))} spins</span></div><div class="foot">${starsRO(a.albumRating)}<span class="badge ed">${a.editions.length} edition${a.editions.length === 1 ? '' : 's'}</span></div>${rolloutHTML(a, 'mini')}</button>`).join('')}</div>`
       : `<div class="card empty"><b>${db.albums.length ? 'No matches' : 'Your catalog is empty'}</b>${db.albums.length ? 'Try clearing a filter.' : 'Add an album to get started.'}</div>`;
   }
 };
@@ -2057,13 +2114,15 @@ function edRowHTML(r) {
     ${single ? '<input type="hidden" name="ed_type" value="Pre-Release Single"><span class="badge ed">Pre-release single</span>' : `<label class="f"><span class="sr">Edition type</span><select name="ed_type" aria-label="Edition / release type">${options(EDITION_TYPES.filter(x => x !== 'Pre-Release Single'), r.type || 'Standard')}</select></label>`}
     <label class="f nm"><span class="sr">Name</span><input name="ed_name" value="${esc(r.name)}" list="dl-editions" placeholder="${single ? 'Single title (blank = album title)' : 'Standard, Deluxe, Reissue, Vinyl…'}" aria-label="${single ? 'Pre-release single name' : 'Edition name'}"></label>
     <label class="f"><span class="sr">Format</span><select name="ed_format" aria-label="Format">${options(FORMATS, r.format)}</select></label>
+    <label class="f dt"><span class="sr">Release date</span><input type="date" name="ed_date" value="${esc(r.date || '')}" aria-label="${single ? 'Pre-release single release date' : 'Edition release date'}" title="Release date (optional)"></label>
+    ${single && !r.id ? '<label class="f stk"><span>Tracks on this single (one or more, one per line)</span><textarea name="ed_stracks" rows="3" placeholder="01. Song Title - 03:20&#10;02. B-side or Remix - 03:05"></textarea></label>' : '<input type="hidden" name="ed_stracks" value="">'}
     <button type="button" class="btn sm danger" data-act="ed-row-del" ${locked ? 'disabled title="This one has tracks. Delete it from the album page."' : 'title="Remove"'} aria-label="Remove">${I.trash}</button>
     ${locked ? `<small class="muted rowinfo">${r.tracks} track${r.tracks === 1 ? '' : 's'}</small>` : ''}</div>`;
 }
 function albumModal(id) {
   const a = id ? A(id) : null; if (id && !a) return;
   const v = a || { title: '', primaryArtist: '', featuredArtists: [], releaseDate: '', releaseType: 'Album', primaryGenre: '', subGenres: [], label: '', era: '', albumRating: 0, coverUrl: '', linerNotes: '' };
-  const rows = a ? a.editions.map(e => ({ id: e.id, kind: e.kind, type: e.editionType, name: e.editionName, format: e.format, tracks: e.tracks.length })) : [{ id: '', kind: 'edition', type: 'Standard', name: 'Standard', format: 'Digital Stream', tracks: 0 }];
+  const rows = a ? a.editions.map(e => ({ id: e.id, kind: e.kind, type: e.editionType, name: e.editionName, format: e.format, tracks: e.tracks.length, date: e.editionReleaseDate })) : [{ id: '', kind: 'edition', type: 'Standard', name: 'Standard', format: 'Digital Stream', tracks: 0, date: '' }];
   Modal.open(`<div class="modal-head"><h2>${a ? 'Edit album' : 'Add album'}</h2><button class="btn sm ghost x" data-act="close" aria-label="Close">${I.x}</button></div>
   <form id="album-form" data-id="${esc(id || '')}" autocomplete="off">
     <div class="form-grid">
@@ -2135,9 +2194,9 @@ function saveAlbum(form) {
   const fields = { title: g('title'), primaryArtist: g('primaryArtist'), featuredArtists: arr(g('featuredArtists')), releaseDate: g('releaseDate'), releaseType: RELEASE_TYPES.includes(g('releaseType')) ? g('releaseType') : 'Album', primaryGenre: g('primaryGenre'), subGenres: arr(g('subGenres')), label: g('label'), era: g('era'), albumRating: rate10(g('albumRating')), coverUrl: cover, linerNotes: String(fd.get('linerNotes') || '') };
   const parentRow = !id && fd.get('parentId') && LINKABLE.includes(fields.releaseType) ? A(String(fd.get('parentId'))) : null;
   if (parentRow) { addLinkedEdition(parentRow, fields, fd); return; }
-  const ids = fd.getAll('ed_id'), kinds = fd.getAll('ed_kind'), names = fd.getAll('ed_name'), fmts = fd.getAll('ed_format'), types = fd.getAll('ed_type');
-  const rows = ids.map((x, i) => ({ id: String(x), kind: kinds[i] === 'single' ? 'single' : 'edition', type: kinds[i] === 'single' ? 'Pre-Release Single' : (EDITION_TYPES.includes(types[i]) ? types[i] : 'Standard'), name: String(names[i] || '').trim(), format: FORMATS.includes(fmts[i]) ? fmts[i] : 'Digital Stream' }));
-  const mk = r => normEdition({ id: uid(), editionName: r.name || (r.kind === 'single' ? fields.title : (r.type && r.type !== 'Standard' ? r.type : 'Standard')), editionType: r.type, kind: r.kind, format: r.format, ownershipStatus: r.format === 'Digital Stream' ? 'Digital Only' : 'Owned', tracks: [] }, fields.title, false, fields.releaseType);
+  const ids = fd.getAll('ed_id'), kinds = fd.getAll('ed_kind'), names = fd.getAll('ed_name'), fmts = fd.getAll('ed_format'), types = fd.getAll('ed_type'), dates = fd.getAll('ed_date'), stks = fd.getAll('ed_stracks');
+  const rows = ids.map((x, i) => ({ id: String(x), kind: kinds[i] === 'single' ? 'single' : 'edition', type: kinds[i] === 'single' ? 'Pre-Release Single' : (EDITION_TYPES.includes(types[i]) ? types[i] : 'Standard'), name: String(names[i] || '').trim(), format: FORMATS.includes(fmts[i]) ? fmts[i] : 'Digital Stream', date: String(dates[i] || '').trim(), stracks: String(stks[i] || '') }));
+  const mk = r => withTracks(r, normEdition({ id: uid(), editionName: r.name || (r.kind === 'single' ? fields.title : (r.type && r.type !== 'Standard' ? r.type : 'Standard')), editionType: r.type, kind: r.kind, format: r.format, ownershipStatus: r.format === 'Digital Stream' ? 'Digital Only' : 'Owned', tracks: [] }, fields.title, false, fields.releaseType), fields.title, fields.releaseType);
   let a, linked = 0;
   if (id) {
     a = A(id); if (!a) return; Object.assign(a, fields);
@@ -2145,7 +2204,7 @@ function saveAlbum(form) {
     a.editions = a.editions.filter(e => keep.has(e.id) || e.tracks.length); // an edition that has tracks is never dropped silently
     rows.forEach(r => {
       const e = r.id ? a.editions.find(x => x.id === r.id) : null;
-      if (e) { e.editionName = r.name || e.editionName; e.editionType = r.type; e.kind = r.kind; e.format = r.format; } else if (!r.id) a.editions.push(mk(r));
+      if (e) { e.editionName = r.name || e.editionName; e.editionType = r.type; e.kind = r.kind; e.format = r.format; e.editionReleaseDate = r.date; } else if (!r.id) a.editions.push(mk(r));
     });
     if (!a.editions.length) a.editions.push(mk({ kind: 'edition', type: 'Standard', name: 'Standard', format: 'Digital Stream' }));
   } else {
@@ -2155,7 +2214,7 @@ function saveAlbum(form) {
     const parsed = parseTracklist(String(fd.get('ed_tracks') || ''), 1, 1);
     list.forEach(r => {
       let e;
-      if (r.kind === 'edition' && pool.length) { e = pool.shift(); e.editionName = r.name || e.editionName; e.editionType = r.type; e.format = r.format; linked += e.tracks.length; } else e = mk(r);
+      if (r.kind === 'edition' && pool.length) { e = pool.shift(); e.editionName = r.name || e.editionName; e.editionType = r.type; e.format = r.format; e.editionReleaseDate = r.date || e.editionReleaseDate; linked += e.tracks.length; } else e = mk(r);
       built.push(e);
     });
     const first = built.find(e => e.kind !== 'single') || built[0];
@@ -2228,6 +2287,7 @@ function trackModal(editionId, id) {
       <label class="f">Edition / release link<select name="edition" id="t-edition"></select></label>
       <div class="hint full" id="t-link-hint" style="grid-column:1/-1;margin-top:-4px"></div>
       ${T('4. Track number', 'trackNo', no, { ph: '1, 01 or D2-01' })}
+      ${t0 && t0.singleEditionId ? T('Track number on the pre-release single', 'singleNo', pad(t0.singleTrackNumber), { ph: '1 or 01' }) : ''}
       ${Field.select('5. Track type', 'trackType', TRACK_TYPES, v.trackType)}
       <label class="f">6. Duration<input name="duration" id="t-dur" value="${esc(v.duration)}" placeholder="03:45 or 01:14:20" inputmode="numeric"><span class="hint" id="t-dur-hint"></span></label>
       ${T('7. Collaborators (comma separated)', 'collaborators', v.collaborators.join(', '))}
@@ -2312,6 +2372,7 @@ function saveTrack(form) {
     genre: g('genre'), style: g('style'), instrumentals: g('instrumentals'), masteringStyle: g('masteringStyle'), bpm: g('bpm'), musicalKey: g('musicalKey'), status: g('status'),
     producers: g('producers'), songwriters: g('songwriters'), mixEngineers: g('mixEngineers'), composers: g('composers'), trackRating: rating, spins: cur ? g('spins') : 0
   };
+  if (fd.get('singleNo') != null) fields.singleTrackNumber = parseInt(fd.get('singleNo'), 10) || 1;
   let created = false;
   if (cur) {
     const t = cur.t, n = normTrack(Object.assign({}, t, fields, { id }), a.title, false, a.releaseType);
@@ -2335,7 +2396,7 @@ function trackDetail(id) {
   Modal.open(`<div class="modal-head"><h2>${esc(t.title)} ${exBadge(t)}</h2><button class="btn sm ghost x" data-act="close" aria-label="Close">${I.x}</button></div>
   <div class="tdetail">
     <div class="td-top">${coverHTML(a, e, 'lg')}<div class="info">
-      <div class="chips-row">${typeBadge(t.trackType)}${relBadge(t.releaseType)}${fmtBadge(e.format)}${e.kind === 'single' ? '<span class="badge ed">Pre-release single</span>' : ''}</div>
+      <div class="chips-row">${linkBadges(t, a)}${typeBadge(t.trackType)}${relBadge(t.releaseType)}${fmtBadge(e.format)}${e.kind === 'single' ? '<span class="badge ed">Pre-release single</span>' : ''}</div>
       <div class="artist"><b>${aLink(artist)}</b>${t.collaborators.length ? ' with ' + t.collaborators.map(n => aLink(n)).join(', ') : ''}</div>
       <div class="muted">${esc(a.title)} · ${esc(e.editionName)} · Track ${fmtTrackNo(t, multi)}</div>
       <div class="td-rate">${t.trackRating ? stars10(t.trackRating, '1.35em') + `<b class="rnum">★ ${t.trackRating.toFixed(1)} / 10</b>` : '<span class="muted">Not rated yet</span>'}</div>
@@ -2785,7 +2846,7 @@ const Actions = {
   'rate-clear'(a) { const box = a.closest('[data-rate]'); $('[data-rate-input]', box).value = ''; syncRate(box, $('[data-rate-input]', box)); },
   'track-info'(a) { trackDetail(a.dataset.id); },
   ttab(a) { activateTab(a.closest('form'), a.dataset.tab); },
-  'ed-row-add'(a) { const b = $('#ed-builder'), hasStd = $$('select[name=ed_type]', b).some(x => x.value === 'Standard'); b.insertAdjacentHTML('beforeend', edRowHTML({ id: '', kind: a.dataset.kind, type: a.dataset.kind === 'single' ? 'Pre-Release Single' : (hasStd ? 'Reissue' : 'Standard'), name: '', format: 'Digital Stream', tracks: 0 })); const i = $$('input[name=ed_name]', b); i[i.length - 1].focus(); },
+  'ed-row-add'(a) { const b = $('#ed-builder'), hasStd = $$('select[name=ed_type]', b).some(x => x.value === 'Standard'); b.insertAdjacentHTML('beforeend', edRowHTML({ id: '', kind: a.dataset.kind, type: a.dataset.kind === 'single' ? 'Pre-Release Single' : (hasStd ? 'Reissue' : 'Standard'), name: '', format: 'Digital Stream', tracks: 0, date: '' })); const i = $$('input[name=ed_name]', b); i[i.length - 1].focus(); },
   'ed-row-del'(a) { if (!a.disabled) a.closest('.edrow').remove(); },
   'clear-cover'(a) { const f = a.closest('form'), i = f.elements[a.dataset.for]; i.value = ''; refreshPreviews(f); const s = $(`[data-cover-status="${a.dataset.for}"]`, f); if (s) { s.textContent = 'Image removed. Generated art will be used.'; s.className = 'hint'; } },
   spin(a) { spinTrack(a.dataset.id); },
@@ -2813,6 +2874,7 @@ const Actions = {
     catch (e) { say(e.message, 'err'); }
   },
   'gh-forget'(a) { CoverStore.setToken('', false); const st = a.closest('#cover-card').querySelector('.gh-status'); st.textContent = 'Token removed from this browser.'; st.className = 'status gh-status ok'; },
+  'sync-single'(a) { openSync(a.dataset.album || a.dataset.id, a.dataset.single || ''); },
   'open-artist'(a) { const n = str(a.dataset.artist).trim(); if (!n) return; Modal.close(); const t = '#/artists/' + artistId(n); if (location.hash === t) App.route(); else location.hash = t; },
   'edit-artist'(a) { artistModal(a.dataset.key); },
   'reset-artist'(a) {
@@ -2820,6 +2882,8 @@ const Actions = {
       if (!ok) return; delete DB().artists[a.dataset.key]; commit(); Modal.close(); toast('Artist profile reset to automatic.');
     });
   },
+  'art-view'(a) { ArtS.view = a.dataset.view === 'era' ? 'era' : 'grid'; Views.artists.update(); },
+  'era-play'(a) { eraPlay(a.dataset.id); },
   'art-cat'(a) { ArtS.cat = a.dataset.cat; Views.artists.update(); },
   'art-more'() { ArtS.more = !ArtS.more; Views.artists.update(); },
   'art-play'(a) { artistPlay(a.dataset.key, a.dataset.shuffle === '1'); },
@@ -2874,8 +2938,8 @@ const Actions = {
   'csv-log-filtered'() { const act = logActive(), n = logCSV(filteredPlays(), act ? 'listening-log-filtered' : 'listening-log'); toast(`Exported ${fmtNum(n)} ${act ? 'filtered ' : ''}listen${n === 1 ? '' : 's'}.`); },
   'csv-catalog'() {
     const rows = [];
-    DB().albums.forEach(a => a.editions.forEach(e => sortTracks(e).forEach(t => rows.push([a.title, a.primaryArtist, a.featuredArtists.join('; '), a.releaseDate, a.releaseType, a.primaryGenre, a.subGenres.join('; '), a.label, a.era, a.albumRating || '', e.editionName, e.kind === 'single' ? 'Pre-release single' : 'Edition', e.catalogNumber, e.format, e.editionReleaseDate, e.variantNote, e.ownershipStatus, t.discNumber, t.trackNumber, t.artist || a.primaryArtist, t.title, t.trackType, t.releaseType, t.duration, t.durationSec, t.collaborators.join('; '), t.explicit ? 'Explicit' : 'Clean', t.mainTheme, t.subTheme, t.seasonalEvent, t.genre, t.style, t.producers, t.songwriters, t.mixEngineers, t.composers, t.instrumentals, t.masteringStyle, t.language, t.bpm, t.musicalKey, t.trackRating || '', t.status, t.spins, t.lyrics, t.notes]))));
-    download(`catalog-${stamp()}.csv`, toCSV(['Album', 'Primary Artist', 'Album Featured Artists', 'Release Date', 'Album Release Type', 'Primary Genre', 'Sub-genres', 'Label', 'Era', 'Album Rating (1-10)', 'Edition', 'Edition Kind', 'Catalog #', 'Format', 'Edition Release Date', 'Variant Note', 'Ownership', 'Disc', 'Track #', 'Artist', 'Track', 'Track Type', 'Track Release Type', 'Duration', 'Duration (sec)', 'Collaborators', 'Explicit', 'Main Theme', 'Sub-Theme', 'Seasonal Event', 'Genre', 'Style', 'Producers', 'Songwriters', 'Mix Engineers', 'Composers', 'Instrumentals', 'Mastering Style', 'Language', 'BPM', 'Key', 'Rating (1-10)', 'Status', 'Spins', 'Lyrics', 'Notes'], rows), 'text/csv'); toast('Catalog exported.');
+    DB().albums.forEach(a => a.editions.forEach(e => sortTracks(e).forEach(t => rows.push([a.title, a.primaryArtist, a.featuredArtists.join('; '), a.releaseDate, a.releaseType, a.primaryGenre, a.subGenres.join('; '), a.label, a.era, a.albumRating || '', e.editionName, e.kind === 'single' ? 'Pre-release single' : 'Edition', e.catalogNumber, e.format, e.editionReleaseDate, e.variantNote, e.ownershipStatus, t.discNumber, t.trackNumber, t.singleTrackNumber || '', t.albumTrackNumber || '', t.artist || a.primaryArtist, t.title, t.trackType, t.releaseType, t.duration, t.durationSec, t.collaborators.join('; '), t.explicit ? 'Explicit' : 'Clean', t.mainTheme, t.subTheme, t.seasonalEvent, t.genre, t.style, t.producers, t.songwriters, t.mixEngineers, t.composers, t.instrumentals, t.masteringStyle, t.language, t.bpm, t.musicalKey, t.trackRating || '', t.status, t.spins, t.lyrics, t.notes]))));
+    download(`catalog-${stamp()}.csv`, toCSV(['Album', 'Primary Artist', 'Album Featured Artists', 'Release Date', 'Album Release Type', 'Primary Genre', 'Sub-genres', 'Label', 'Era', 'Album Rating (1-10)', 'Edition', 'Edition Kind', 'Catalog #', 'Format', 'Edition Release Date', 'Variant Note', 'Ownership', 'Disc', 'Track #', 'Single Track #', 'Album Track #', 'Artist', 'Track', 'Track Type', 'Track Release Type', 'Duration', 'Duration (sec)', 'Collaborators', 'Explicit', 'Main Theme', 'Sub-Theme', 'Seasonal Event', 'Genre', 'Style', 'Producers', 'Songwriters', 'Mix Engineers', 'Composers', 'Instrumentals', 'Mastering Style', 'Language', 'BPM', 'Key', 'Rating (1-10)', 'Status', 'Spins', 'Lyrics', 'Notes'], rows), 'text/csv'); toast('Catalog exported.');
   },
   'csv-chart'() { exportChart(ChartS.kind, ChartS.scope, hasFilters(ChartF) ? ChartF : null); },
   'csv-chart-data'() { exportChart($('#csv-kind').value, $('#csv-scope').value); },
@@ -3217,6 +3281,166 @@ Views.turntable = {
    Artists: auto-built directory, discography pages and editable profiles
    Profiles live in db.artists (keyed by lower-cased name), so they are saved, exported and synced with everything else.
    ===================================================================== */
+/* =====================================================================
+   Release dates, pre-release singles and unified track numbering
+   A track that is on both a pre-release single and the album is ONE record: it lives on the album edition
+   (albumTrackNumber = its position there) and remembers its single (singleEditionId + singleTrackNumber).
+   ===================================================================== */
+const dateKey = s => { const m = str(s).match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/); return m ? m[1] + '-' + (m[2] || '00') + '-' + (m[3] || '00') : ''; };
+function fmtRel(s) {
+  s = str(s).trim(); if (!dateKey(s)) return '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtRelease(s) : s.slice(0, 4);
+}
+const edDates = a => a.editions.map(e => str(e.editionReleaseDate)).filter(dateKey);
+/* The date a release is filed under: its own release date, else its earliest edition or single */
+function relRaw(a) { if (dateKey(a.releaseDate)) return a.releaseDate; const d = edDates(a).sort((x, y) => dateKey(x).localeCompare(dateKey(y))); return d[0] || ''; }
+const relKey = a => dateKey(relRaw(a));
+const dateSort = dir => (x, y) => {
+  const kx = relKey(x), ky = relKey(y);
+  if (!kx && !ky) return x.title.localeCompare(y.title); if (!kx) return 1; if (!ky) return -1;
+  return dir * kx.localeCompare(ky) || x.title.localeCompare(y.title);
+};
+/* Rollout: dated singles, the album itself and later editions in time order */
+function rolloutOf(a) {
+  const out = [];
+  if (dateKey(a.releaseDate)) out.push({ d: a.releaseDate, n: a.title, k: 'album', tag: a.releaseType });
+  a.editions.forEach(e => { if (dateKey(e.editionReleaseDate)) out.push({ d: e.editionReleaseDate, n: e.editionName, k: e.kind === 'single' ? 'single' : 'edition', tag: e.kind === 'single' ? 'Pre-release single' : e.editionType }); });
+  return out.sort((x, y) => dateKey(x.d).localeCompare(dateKey(y.d)) || (x.k === 'single' ? -1 : 1));
+}
+function rolloutHTML(a, cls) {
+  const r = rolloutOf(a); if (r.length < 2) return '';
+  return `<ol class="rollout ${cls || ''}" aria-label="Release rollout">${r.map(x => `<li class="${x.k}"><span class="rd">${esc(fmtRel(x.d))}</span><span class="rn">${x.k === 'single' ? '◇ ' : ''}${esc(x.n)}</span><em>${esc(x.tag)}</em></li>`).join('')}</ol>`;
+}
+const byNo = (x, y) => x.discNumber - y.discNumber || x.trackNumber - y.trackNumber || x.title.localeCompare(y.title);
+/* Tracks shown on an edition tab. A pre-release single shows its own tracks plus the album tracks that were linked to it. */
+function viewTracks(a, e) {
+  if (e.kind !== 'single') return e.tracks.slice().sort(byNo);
+  const out = e.tracks.slice(), seen = new Set(out.map(t => norm(t.title))), d = defaultEd(a);
+  a.editions.filter(x => x.kind !== 'single').sort((p, q) => (q === d) - (p === d)).forEach(x => x.tracks.forEach(t => {
+    if (t.singleEditionId === e.id && !seen.has(norm(t.title))) { seen.add(norm(t.title)); out.push(t); }
+  }));
+  return out.sort((x, y) => (x.singleTrackNumber || x.trackNumber) - (y.singleTrackNumber || y.trackNumber) || x.title.localeCompare(y.title));
+}
+const edShown = (a, e) => e.kind === 'single' ? viewTracks(a, e).reduce((s, t) => s + t.spins, 0) : edSpins(e);
+function numCell(t, multi, a, ed) { return ed && ed.kind === 'single' ? pad(t.singleTrackNumber || t.trackNumber) : fmtTrackNo(t, multi); }
+function relNote(t, a, ed) {
+  const se = t.singleEditionId && a.editions.find(x => x.id === t.singleEditionId);
+  if (!se) return '';
+  if (ed && ed.kind === 'single') return `<span class="badge ed" title="The same song is track ${pad(t.albumTrackNumber || t.trackNumber)} on the album">On album #${pad(t.albumTrackNumber || t.trackNumber)}</span>`;
+  return `<span class="badge pre" title="Released early on “${esc(se.editionName)}”${dateKey(se.editionReleaseDate) ? ' · ' + esc(fmtRel(se.editionReleaseDate)) : ''} as track ${pad(t.singleTrackNumber)}">Pre-Release</span>`;
+}
+function linkBadges(t, a) {
+  const se = t.singleEditionId && a && a.editions.find(x => x.id === t.singleEditionId);
+  return se ? `<span class="badge pre" title="${esc(se.editionName)}">Pre-Release · single #${pad(t.singleTrackNumber)} · album #${pad(t.albumTrackNumber || t.trackNumber)}</span>` : '';
+}
+/* Keeps both numbers honest on every load and save */
+function fixNums(db) {
+  for (const a of db.albums) {
+    const singles = new Set(a.editions.filter(e => e.kind === 'single').map(e => e.id));
+    for (const e of a.editions) for (const t of e.tracks) {
+      if (e.kind === 'single') { t.singleEditionId = ''; t.singleTrackNumber = t.trackNumber; }
+      else {
+        t.albumTrackNumber = t.trackNumber;
+        if (!singles.has(t.singleEditionId)) { t.singleEditionId = ''; t.singleTrackNumber = 0; } else if (!(t.singleTrackNumber > 0)) t.singleTrackNumber = 1;
+      }
+    }
+  }
+}
+/* Builder row helper: a pre-release single added in the album form can start with one or more tracks */
+function withTracks(r, e, title, rt) {
+  e.editionReleaseDate = r.date || '';
+  if (r.kind === 'single' && r.stracks && r.stracks.trim()) parseTracklist(r.stracks, 1, 1).tracks.forEach(t => e.tracks.push(normTrack(Object.assign({ id: uid(), releaseType: 'Pre-Release Single' }, t), title, false, rt)));
+  return e;
+}
+
+/* ---------- Track mapping: sync a pre-release single into the album ---------- */
+const MERGE_TXT = ['artist', 'lyrics', 'mainTheme', 'subTheme', 'seasonalEvent', 'genre', 'style', 'producers', 'songwriters', 'mixEngineers', 'composers', 'instrumentals', 'masteringStyle', 'language', 'musicalKey', 'duration', 'notes'];
+function mergeTrack(M, S) {
+  MERGE_TXT.forEach(k => { if (!str(M[k]).trim() && str(S[k]).trim()) M[k] = S[k]; });
+  M.durationSec = durSec(M.duration);
+  if (!M.bpm && S.bpm) M.bpm = S.bpm;
+  if (!M.trackRating && S.trackRating) M.trackRating = S.trackRating;
+  if (S.explicit) M.explicit = true;
+  const have = new Set(M.collaborators.map(norm)); S.collaborators.forEach(c => { if (!have.has(norm(c))) { M.collaborators.push(c); have.add(norm(c)); } });
+  M.spins += S.spins;
+}
+function openSync(albumId, singleId) {
+  const a = A(albumId); if (!a) return;
+  const singles = a.editions.filter(e => e.kind === 'single'), targets = a.editions.filter(e => e.kind !== 'single');
+  if (!singles.length) { toast('This album has no pre-release single yet. Add one from Edit album.', 'warn'); return; }
+  if (!targets.length) { toast('Add an album edition first, then sync the single into it.', 'warn'); return; }
+  const sid = (singles.find(e => e.id === singleId) || singles.find(e => e.tracks.length) || singles[0]).id, def = defaultEd(a);
+  Modal.open(`<div class="modal-head"><h2>Sync pre-release single to album</h2><span class="muted">${esc(a.title)}</span><button class="btn sm ghost x" data-act="close" aria-label="Close">${I.x}</button></div>
+  <form id="sync-form" data-album="${esc(a.id)}" autocomplete="off">
+    <div class="form-grid">
+      <label class="f">Pre-release single<select name="single" data-sync="1">${singles.map(e => `<option value="${esc(e.id)}" ${e.id === sid ? 'selected' : ''}>${esc(e.editionName)}${dateKey(e.editionReleaseDate) ? ' · ' + esc(fmtRel(e.editionReleaseDate)) : ''} (${e.tracks.length} unsynced)</option>`).join('')}</select></label>
+      <label class="f">Album edition to sync into<select name="target" data-sync="1">${targets.map(e => `<option value="${esc(e.id)}" ${e.id === def.id ? 'selected' : ''}>${esc(e.editionName)} (${e.tracks.length} tracks)</option>`).join('')}</select></label>
+    </div>
+    <p class="hint">Each single track becomes the same record as its album track: spins are added together, blank album details are filled in from the single, and your album ratings and notes are kept. The single keeps its own track number and the album keeps its own.</p>
+    <div id="sync-rows"></div>
+    <div class="modal-foot"><button type="button" class="btn" data-act="close">Cancel</button><button type="submit" class="btn primary" id="sync-go">Sync tracks</button></div>
+  </form>`, 'wide');
+  syncRows($('#sync-form'));
+}
+function syncRows(form) {
+  const a = A(form.dataset.album), s = a.editions.find(e => e.id === form.elements.single.value), tg = a.editions.find(e => e.id === form.elements.target.value), box = $('#sync-rows', form);
+  const own = s.tracks.slice().sort((x, y) => x.trackNumber - y.trackNumber);
+  if (!own.length) { $('#sync-go').disabled = true; box.innerHTML = '<div class="empty"><b>Nothing to sync</b>Every track on this single is already linked to the album, or the single has no tracks yet.</div>'; return; }
+  $('#sync-go').disabled = false;
+  const cand = tg.tracks.slice().sort(byNo), taken = new Set();
+  let next = tg.tracks.filter(t => t.discNumber === 1).reduce((m, t) => Math.max(m, t.trackNumber), 0) + 1;
+  box.innerHTML = own.map(t => {
+    const nt = norm(t.title);
+    const m = cand.find(c => !taken.has(c.id) && norm(c.title) === nt) || (nt.length > 2 ? cand.find(c => !taken.has(c.id) && (norm(c.title).includes(nt) || nt.includes(norm(c.title)))) : null);
+    if (m) taken.add(m.id);
+    const no = m ? '' : next++;
+    return `<div class="sync-row" data-tid="${esc(t.id)}"><div class="sr-t"><span class="badge">Single ${pad(t.trackNumber)}</span><b>${esc(t.title)}</b><small>${fmtNum(t.spins)} spin${t.spins === 1 ? '' : 's'}${t.trackRating ? ' · ★ ' + t.trackRating.toFixed(1) : ''}</small></div>
+      <label class="f sr-m"><span class="sr">Album track for ${esc(t.title)}</span><select class="sync-map" aria-label="Album track for ${esc(t.title)}"><option value="">Skip (keep on the single only)</option>${cand.map(c => `<option value="${esc(c.id)}" ${m && m.id === c.id ? 'selected' : ''}>Match: ${pad(c.trackNumber)} · ${esc(c.title)} (${fmtNum(c.spins)} spins)</option>`).join('')}<option value="__new" ${m ? '' : 'selected'}>＋ Add as new track on album</option></select></label>
+      <label class="f sr-n" ${m ? 'hidden' : ''}><span>Album track no.</span><input type="number" class="sync-no" min="1" max="999" value="${no}" aria-label="Album track number for ${esc(t.title)}"></label></div>`;
+  }).join('');
+}
+function syncToggle(sel) {
+  const row = sel.closest('.sync-row'), n = $('.sr-n', row), inp = $('.sync-no', row), form = sel.closest('form');
+  n.hidden = sel.value !== '__new';
+  if (sel.value === '__new' && !inp.value) {
+    const tg = A(form.dataset.album).editions.find(e => e.id === form.elements.target.value);
+    const used = new Set(tg.tracks.filter(t => t.discNumber === 1).map(t => t.trackNumber)); $$('.sync-no', form).forEach(i => { if (i.value) used.add(+i.value); });
+    let k = 1; while (used.has(k)) k++; inp.value = k;
+  }
+}
+function syncApply(form) {
+  const a = A(form.dataset.album); if (!a) return;
+  const s = a.editions.find(e => e.id === form.elements.single.value), tg = a.editions.find(e => e.id === form.elements.target.value); if (!s || !tg) return;
+  const rows = $$('.sync-row', form).map(r => ({ t: s.tracks.find(x => x.id === r.dataset.tid), pick: $('.sync-map', r).value, no: parseInt($('.sync-no', r).value, 10) })).filter(r => r.t && r.pick);
+  if (!rows.length) { toast('Nothing selected to sync.', 'warn'); return; }
+  const used = new Set(), nums = new Set(tg.tracks.filter(t => t.discNumber === 1).map(t => t.trackNumber)), fresh = new Set();
+  for (const r of rows) {
+    if (r.pick === '__new') {
+      if (!(r.no >= 1)) { toast(`Enter an album track number for “${r.t.title}”.`, 'warn'); return; }
+      if (nums.has(r.no) || fresh.has(r.no)) { toast(`Album track number ${r.no} is already taken. Pick a free number for “${r.t.title}”.`, 'warn'); return; }
+      fresh.add(r.no);
+    } else { if (used.has(r.pick)) { toast('Two single tracks point at the same album track. Match each one to a different song.', 'warn'); return; } used.add(r.pick); }
+  }
+  let merged = 0, added = 0, moved = 0;
+  rows.forEach(r => {
+    const S = r.t, sNo = S.trackNumber; s.tracks = s.tracks.filter(x => x !== S);
+    if (r.pick === '__new') {
+      S.discNumber = 1; S.trackNumber = r.no; S.albumTrackNumber = r.no; S.singleTrackNumber = sNo; S.singleEditionId = s.id; tg.tracks.push(S);
+      DB().plays.forEach(p => { if (p.trackId === S.id) p.editionId = tg.id; }); added++;
+    } else {
+      const M = tg.tracks.find(x => x.id === r.pick); if (!M) return;
+      moved += S.spins; mergeTrack(M, S); M.singleTrackNumber = sNo; M.singleEditionId = s.id;
+      DB().plays.forEach(p => { if (p.trackId === S.id) { p.trackId = M.id; p.editionId = tg.id; } });
+      const k = Player.tf.get(S.id); if (k && !Player.tf.has(M.id)) Player.tf.set(M.id, k); Player.tf.delete(S.id);
+      if (Deck.sel === S.id) Deck.sel = M.id;
+      Player.queue.forEach(q => { if (q.trackId === S.id) { q.trackId = M.id; q.editionId = tg.id; } });
+      merged++;
+    }
+  });
+  commit(); Modal.close();
+  toast(`Synced ${merged + added} track${merged + added === 1 ? '' : 's'}${merged ? `: ${merged} merged (${fmtNum(moved)} spin${moved === 1 ? '' : 's'} combined)` : ''}${added ? `${merged ? ',' : ':'} ${added} added to the album` : ''}.`);
+}
+
 const setHTML = (el, h) => { if (el && el.__h !== h) { el.__h = h; el.innerHTML = h; } };
 const hashStr = s => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.codePointAt(0)) | 0; return (h >>> 0).toString(36); };
 const artistId = name => 'a' + hashStr(norm(name));
@@ -3224,7 +3448,7 @@ function aLink(name) {
   name = str(name).trim(); if (!name) return '';
   return `<span class="alink" role="link" tabindex="0" data-act="open-artist" data-artist="${esc(name)}" title="Open ${esc(name)}">${esc(name)}</span>`;
 }
-const ArtS = { q: '', sort: 'name', cat: 'all', tsort: 'spins', more: false };
+const ArtS = { q: '', sort: 'name', cat: 'all', tsort: 'spins', dsort: 'newest', view: 'grid', more: false };
 const ART_CATS = [['all', 'All'], ['album', 'Albums'], ['ep', 'EPs'], ['single', 'Singles & Pre-Releases'], ['deluxe', 'Deluxes, Reissues & Anniversary'], ['comp', 'Compilations / Soundtracks / Live']];
 const SINGLE_TYPES = ['Single', 'Promo Single', 'Pre-Release Single'], DELUXE_TYPES = ['Deluxe', 'Reissue', 'Anniversary'], COMP_TYPES = ['Compilation', 'Greatest Hits', 'Soundtrack', 'Live Album', 'Mixtape'];
 function albumCats(a) {
@@ -3298,6 +3522,60 @@ function avatarHTML(x, v, size) {
 }
 const ratingTxt = v => v ? v.toFixed(1) : '—';
 
+/* =====================================================================
+   Era / Rollout Timeline: pre-release singles -> main album -> deluxes and reissues, joined in one card
+   ===================================================================== */
+function eraParts(a) {
+  const nonSingle = a.editions.filter(e => e.kind !== 'single');
+  const main = nonSingle.find(e => e.editionType === 'Standard') || nonSingle[0] || null;
+  const dk = e => dateKey(e.editionReleaseDate) || '9999';
+  return {
+    main,
+    singles: a.editions.filter(e => e.kind === 'single').sort((p, q) => dk(p).localeCompare(dk(q))),
+    later: nonSingle.filter(e => e !== main).sort((p, q) => dk(p).localeCompare(dk(q)))
+  };
+}
+/* The era's songs in play order, each with every record that is the same song */
+function eraSongs(a) {
+  const { main, singles, later } = eraParts(a), map = new Map();
+  const add = t => { const k = norm(t.title); if (!map.has(k)) map.set(k, []); map.get(k).push(t.id); };
+  if (main) main.tracks.slice().sort(byNo).forEach(add);
+  later.forEach(e => e.tracks.slice().sort(byNo).forEach(add));
+  singles.forEach(e => e.tracks.slice().sort((x, y) => x.trackNumber - y.trackNumber).forEach(add));
+  return Array.from(map.values());
+}
+function eraPlay(albumId) {
+  const a = A(albumId); if (!a) return;
+  const songs = eraSongs(a), ids = [];
+  songs.forEach(g => { const id = g.find(i => Player.fileFor(i)); if (id) ids.push(id); });
+  if (ids.length && Player.playTracks(ids, false)) { toast(`Playing the “${a.title}” era: ${ids.length} of ${songs.length} song${songs.length === 1 ? '' : 's'} have local files.`); location.hash = '#/turntable'; return; }
+  const first = songs.length && TT(songs[0][0]);
+  if (first) { Deck.mode = 'album'; Deck.albumId = first.a.id; Deck.editionId = first.e.id; Deck.sel = first.t.id; }
+  toast(`None of the “${a.title}” era songs has a matching file from this device yet. Open your music on the Turntable (files named "Artist - Song Title" match automatically).`, 'warn');
+  location.hash = '#/turntable';
+}
+function eraListHTML(albums) {
+  return `<div class="era-list">${albums.map(a => {
+    const { main, singles, later } = eraParts(a), dates = rolloutOf(a), total = albSpins(a), mainSet = new Set(main ? main.tracks.map(t => norm(t.title)) : []);
+    const span = dates.length ? (dates.length > 1 && dateKey(dates[0].d) !== dateKey(dates[dates.length - 1].d) ? `${fmtRel(dates[0].d)} → ${fmtRel(dates[dates.length - 1].d)}` : fmtRel(dates[0].d)) : 'No release date';
+    const item = (e, extra, dt) => `<button class="era-item" data-act="open-album" data-id="${esc(a.id)}" data-ed="${esc(e.id)}">${coverHTML(a, e, 'sm')}<span class="ei-t"><b>${esc(e.editionName)}</b><small>${fmtRel(dt || e.editionReleaseDate) ? esc(fmtRel(dt || e.editionReleaseDate)) : 'No date'}${extra || ''}</small></span></button>`;
+    const stage = (n, cls, label, body) => `<li class="stage ${cls}"><span class="dot" aria-hidden="true"></span><div class="st-h">Stage ${n} · ${label}</div>${body}</li>`;
+    const s1 = singles.map(e => {
+      const tr = viewTracks(a, e);
+      return `<div class="st-blk">${item(e, ` · ${fmtNum(edShown(a, e))} spin${edShown(a, e) === 1 ? '' : 's'}`)}<ul class="era-tr">${tr.length ? tr.map(t => { const linked = t.singleEditionId === e.id;
+        return `<li><span class="badge ${linked ? 'pre' : ''}">${linked ? `Single #${pad(t.singleTrackNumber)} → Album #${pad(t.albumTrackNumber || t.trackNumber)}` : `Single #${pad(t.trackNumber)} · not on album yet`}</span><span class="tt">${esc(t.title)}</span></li>`; }).join('') : '<li class="muted">No tracks on this single yet</li>'}</ul></div>`;
+    }).join('');
+    const s2 = `<div class="st-blk">${main ? item(main, ` · ${fmtNum(edSpins(main))} spin${edSpins(main) === 1 ? '' : 's'} · ${main.tracks.length} track${main.tracks.length === 1 ? '' : 's'}`, a.releaseDate || main.editionReleaseDate) : `<button class="era-item" data-act="open-album" data-id="${esc(a.id)}">${coverHTML(a, null, 'sm')}<span class="ei-t"><b>${esc(a.title)}</b><small>${esc(fmtRel(a.releaseDate) || 'No date')}</small></span></button>`}${main && singles.length ? `<div class="era-note">Includes ${fmtNum(main.tracks.filter(t => t.singleEditionId).reduce((q, t) => q + t.spins, 0))} spins from songs that came out early as singles</div>` : ''}</div>`;
+    const s3 = later.map(e => {
+      const bonus = e.tracks.filter(t => !mainSet.has(norm(t.title))), bs = bonus.reduce((q, t) => q + t.spins, 0);
+      return `<div class="st-blk">${item(e, ` · ${esc(e.editionType)} · ${fmtNum(edSpins(e))} spin${edSpins(e) === 1 ? '' : 's'}`)}<div class="era-note">${bonus.length ? `+${bonus.length} bonus track${bonus.length === 1 ? '' : 's'} · +${fmtNum(bs)} spin${bs === 1 ? '' : 's'}: ${esc(bonus.slice(0, 4).map(t => t.title).join(', '))}${bonus.length > 4 ? '…' : ''}` : 'No bonus tracks, same songs as the main album'}</div></div>`;
+    }).join('');
+    const n = eraSongs(a).length;
+    return `<article class="era-card card"><header class="era-head"><div class="era-cv">${albCoverFor(a)}</div><div class="era-ti"><b>${esc(a.title)}</b><div class="chips-row"><span class="badge genre">${esc(a.releaseType)}</span>${a.editions.length > 1 ? `<span class="badge ed">${a.editions.length} releases</span>` : ''}</div><small>${esc(span)} · ${n} song${n === 1 ? '' : 's'} · ${fmtNum(total)} spin${total === 1 ? '' : 's'}</small></div><button class="btn primary sm era-play" data-act="era-play" data-id="${esc(a.id)}">${I.play} Play Full Era</button></header>
+      <ol class="era-line">${singles.length ? stage(1, 's1', singles.length > 1 ? 'Pre-Release Singles' : 'Pre-Release Single', s1) : ''}${stage(2, 's2', 'Main Album', s2)}${later.length ? stage(3, 's3', 'Deluxe / Reissue / Anniversary', s3) : ''}</ol></article>`;
+  }).join('')}</div>`;
+}
+
 Views.artists = {
   param: null, pid: '',
   mount(el, param) {
@@ -3332,7 +3610,7 @@ Views.artists = {
     const x = Artists.byId(this.param);
     if (!x) { root.innerHTML = `<div class="page-head"><div><h1>Artist not found</h1><p class="sub">This artist is no longer in your library.</p></div></div><a class="btn" href="#/artists">Back to Artists</a>`; return; }
     const v = Artists.view(x), cats = ART_CATS.map(([k, l]) => [k, l, k === 'all' ? x.albumList.length : x.albumList.filter(a => albumCats(a).includes(k)).length]);
-    const albums = x.albumList.filter(a => ArtS.cat === 'all' || albumCats(a).includes(ArtS.cat)).sort((p, q) => albSpins(q) - albSpins(p) || p.title.localeCompare(q.title));
+    const albums = x.albumList.filter(a => ArtS.cat === 'all' || albumCats(a).includes(ArtS.cat)).sort(({ newest: dateSort(-1), oldest: dateSort(1), spins: (p, q) => albSpins(q) - albSpins(p) || p.title.localeCompare(q.title), rating: (p, q) => (q.albumRating || avgRating(q)) - (p.albumRating || avgRating(p)) || albSpins(q) - albSpins(p) })[ArtS.dsort] || dateSort(-1));
     const banner = v.banner && validUrl(v.banner) ? `<img src="${esc(coverSrc(v.banner))}"${cpAttr(v.banner)} alt="" referrerpolicy="no-referrer" data-seed="${esc(x.name + ' banner')}" data-vinyl="0">`
       : `<div class="mosaic row ${'n' + Math.max(1, Artists.topAlbums(x, 5).length)}">${Artists.topAlbums(x, 5).map(albCoverFor).join('')}</div>`;
     const tags = [v.active ? `<span class="badge genre">${esc(v.active)}</span>` : '', v.origin ? `<span class="badge">${esc(v.origin)}</span>` : '', ...v.genres.map(g => `<span class="badge ed">${esc(g)}</span>`)].join('');
@@ -3356,13 +3634,14 @@ Views.artists = {
         </div>
       </div>
       <div class="art-stats"><div class="card"><small>Total Spins</small><b>${fmtNum(x.spins)}</b></div><div class="card"><small>Total Releases</small><b>${x.albumList.length}</b></div><div class="card"><small>Tracked Songs</small><b>${x.songs.length}</b></div><div class="card"><small>Average Song Rating</small><b>${ratingTxt(x.avg)}<em>${x.avg ? ' / 10' : ''}</em></b></div></div>
-      <section class="art-sec"><h2>Discography</h2>
+      <section class="art-sec"><div class="art-sec-h"><h2>Discography</h2><div class="vsw" role="group" aria-label="Discography view"><button type="button" class="${ArtS.view === 'grid' ? 'on' : ''}" aria-pressed="${ArtS.view === 'grid'}" data-act="art-view" data-view="grid">Grid View</button><button type="button" class="${ArtS.view === 'era' ? 'on' : ''}" aria-pressed="${ArtS.view === 'era'}" data-act="art-view" data-view="era">Era Timeline</button></div><select data-art="dsort" aria-label="Sort releases"><option value="newest" ${ArtS.dsort === 'newest' ? 'selected' : ''}>Newest first</option><option value="oldest" ${ArtS.dsort === 'oldest' ? 'selected' : ''}>Oldest first (debut → latest era)</option><option value="spins" ${ArtS.dsort === 'spins' ? 'selected' : ''}>Most spins</option><option value="rating" ${ArtS.dsort === 'rating' ? 'selected' : ''}>Highest rated</option></select></div>
         <div class="chips" role="tablist">${cats.map(([k, l, n]) => `<button class="chip ${ArtS.cat === k ? 'on' : ''}" data-act="art-cat" data-cat="${k}" role="tab" aria-selected="${ArtS.cat === k}">${esc(l)}<em>${n}</em></button>`).join('')}</div>
-        ${albums.length ? `<div class="lib-grid">${albums.map(a => {
+        ${albums.length && ArtS.view === 'era' ? eraListHTML(albums) : albums.length ? `<div class="lib-grid">${albums.map(a => {
           const extra = a.editions.filter(e => e.editionType !== 'Standard' && e.editionType !== 'Pre-Release Single'), tc = a.editions.reduce((m, e) => Math.max(m, e.tracks.length), 0);
-          return `<button class="tile" data-act="open-album" data-id="${esc(a.id)}">${albCoverFor(a)}<div><b>${esc(a.title)}</b><span class="s">${a.releaseDate ? esc(a.releaseDate.slice(0, 4)) : 'No date'}${a.primaryArtist !== x.name ? ' · ' + esc(a.primaryArtist) : ''}</span></div>
+          return `<button class="tile" data-act="open-album" data-id="${esc(a.id)}">${albCoverFor(a)}<div><b>${esc(a.title)}</b><span class="s">${relRaw(a) ? esc(fmtRel(relRaw(a))) : 'No date'}${a.primaryArtist !== x.name ? ' · ' + esc(a.primaryArtist) : ''}</span></div>
           <div class="foot"><span class="badge genre">${esc(a.releaseType)}</span><span class="spin">${fmtNum(albSpins(a))} spins</span></div>
           <div class="foot"><span class="badge">${tc} track${tc === 1 ? '' : 's'}</span>${a.editions.length > 1 ? `<span class="badge ed">${a.editions.length} editions</span>` : ''}</div>
+          ${(a.albumRating || avgRating(a)) ? `<div class="foot">${starsRO(a.albumRating || avgRating(a))}</div>` : ''}${rolloutHTML(a, 'mini')}
           ${extra.length ? `<div class="foot nest">${extra.slice(0, 2).map(e => `<span class="badge reis" title="${esc(e.editionType)}">↻ ${esc(e.editionName)}</span>`).join('')}${extra.length > 2 ? `<span class="badge">+${extra.length - 2}</span>` : ''}</div>` : ''}</button>`;
         }).join('')}</div>` : `<div class="empty"><b>Nothing in this category</b>${x.albumList.length ? 'Pick another category above.' : 'This artist only appears on tracks, as a collaborator or track artist.'}</div>`}
       </section>
@@ -3439,6 +3718,7 @@ const App = {
       if (id === 'quick-form') { if (!QS.t) { toast('Select an album, edition and track first.', 'warn'); return; } const st = rate10($('#q-rating').value); if (spinTrack(QS.t, st)) $('#q-rating').value = ''; }
       else if (id === 'album-form') saveAlbum(e.target);
       else if (id === 'artist-form') saveArtist(e.target);
+      else if (id === 'sync-form') syncApply(e.target);
       else if (id === 'edition-form') saveEdition(e.target);
       else if (id === 'track-form') saveTrack(e.target);
       else if (id === 'bulk-tracks-form') runBulkTracks();
@@ -3452,6 +3732,8 @@ const App = {
       const el = e.target;
       if (el.dataset.lib !== undefined) { LibS[el.dataset.lib] = el.value; Views.library.update(); }
       if (el.dataset.alb !== undefined) { AlbumS[el.dataset.alb] = el.value; Views.albums.catalog(); }
+      if (el.dataset.sync !== undefined) syncRows(el.closest('form'));
+      if (el.classList && el.classList.contains('sync-map')) syncToggle(el);
       if (el.dataset.art !== undefined) { ArtS[el.dataset.art] = el.value; if (el.dataset.art === 'tsort') ArtS.more = false; Views.artists.update(); }
       if (el.dataset.log !== undefined) { const k = el.dataset.log; LogS[k] = k === 'min' ? (+el.value || 0) : el.value; LogS.limit = 40; Views.log.update(); }
       if (el.dataset.cf !== undefined) { const k = el.dataset.cf; ChartF[k] = k === 'min' ? (+el.value || 0) : el.value.trim(); Views.charts.update(); }
